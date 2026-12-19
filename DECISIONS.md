@@ -3,7 +3,7 @@
 > **nyw** — "No, you're wrong — and here is why."
 > Pronounced /njuː/, like "new".
 
-Short log of decisions so far. Each entry becomes an ADR in `docs/adr/` once the docs are split.
+Short log of decisions so far. Only the major ones get a full ADR, with the same number: [1](docs/adr/0001-deterministic-orchestrator.md), [5](docs/adr/0005-fixer-reports-orchestrator-verifies.md), [8](docs/adr/0008-go-and-python.md), [14](docs/adr/0014-deterministic-blast-radius.md).
 
 | # | Decision | Status | Notes |
 |---|---|---|---|
@@ -29,7 +29,4 @@ Short log of decisions so far. Each entry becomes an ADR in `docs/adr/` once the
 
 ## Open
 
-- Blast-radius details: choice of parser (`gotreesitter` or `transit`), value of the token cap.
-- `DISAGREE_CONCERN` that is not escalated (lower severity, or escalation off): drop, or list in the report?
-- LLM provider(s) for v1.
-- Split DESIGN.md into README / architecture / protocol / config / eval / ADRs.
+See the [roadmap](docs/roadmap.md#open-questions).
