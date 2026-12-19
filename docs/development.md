@@ -1,12 +1,24 @@
 # Development
 
-> No code yet: this is the target, set by decision 18.
+> Only the skeleton exists. The rest of this page is the target, set by decision 18; packages are added with the issue that needs them.
+
+## Getting started
+
+Requires Go (version in `go.mod`), a C compiler for the race detector, and [golangci-lint](https://golangci-lint.run) (version in `.github/workflows/ci.yml`).
+
+```bash
+make check   # lint, tests, static build, known vulnerabilities: same checks as CI
+make fmt     # format the code
+```
+
+`make vuln` needs network access.
 
 ## Repository layout
 
 ```
 .
 ├── go.mod
+├── Makefile                # same checks locally and in CI
 ├── cmd/nyw/                # CLI entry point
 ├── internal/
 │   ├── orchestrator/       # loops, stop logic (no LLM)
@@ -34,7 +46,7 @@ The orchestrator is **testable without an LLM**: roles are injected and can be r
 ## Modularity
 
 - Whatever is expected to change sits behind a small Go interface: LLM provider, role, language parser, context source, price source, output (terminal, JSON, GitHub).
-- The orchestrator depends only on these interfaces, never on a concrete provider. A linter enforces it.
+- The orchestrator depends only on these interfaces, never on a concrete provider. A linter enforces it (`depguard`, in `.golangci.yml`).
 - No plugins loaded at runtime: they would break the single static binary.
 
 Configuration rules are in [configuration.md](configuration.md#precedence-and-validation).
@@ -44,4 +56,5 @@ Configuration rules are in [configuration.md](configuration.md#precedence-and-va
 - CI runs `gofmt`, `golangci-lint`, `go test -race` and `govulncheck`.
 - The JSON written by models is untrusted input: its parsing is fuzzed.
 - Minimum test coverage applies to `orchestrator`, `protocol`, `ledger`, `budget` and `verify` only, where a mistake is costly.
-- Few dependencies, each one justified.
+- Few dependencies, each one justified. Dependabot proposes updates every week.
+- GitHub Actions are pinned by commit SHA and run with read-only permissions.

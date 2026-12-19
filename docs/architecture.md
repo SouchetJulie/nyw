@@ -1,6 +1,6 @@
 # Architecture
 
-> Status: design draft, no code yet. Sections marked **[TBD]** are open, see the [roadmap](roadmap.md#open-questions).
+> Status: design, not implemented yet. Sections marked **[TBD]** are open, see the [roadmap](roadmap.md#open-questions).
 > Message formats are in [protocol.md](protocol.md), settings and budgets in [configuration.md](configuration.md), decisions in [DECISIONS.md](../DECISIONS.md).
 
 ## Context and motivation
