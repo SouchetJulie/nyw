@@ -28,7 +28,7 @@ This project combines both: **the AR protocol, executed by a deterministic orche
 - Replacing human review. The final output is a proposal; a human merges.
 - Competing with PR-Agent on platform integrations (GitLab, Bitbucket, UI…).
 - Automatic fixing in CI in v1. CI is **review-only**; fixes happen locally.
-- Every LLM provider on day one. **[TBD]** one or two providers behind an interface.
+- A dedicated adapter for every LLM provider. v1 has two: Anthropic and OpenAI-compatible ([providers](configuration.md#providers)).
 
 ## Overview
 

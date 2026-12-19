@@ -53,6 +53,19 @@ pricing:                            # optional overrides, USD per million tokens
 - `same_model`: C reuses R's model with a distinct adversarial prompt. Cheapest option, weakest diversity.
 - `auto`: start with `same_model`; switch to `models.critic` only for findings with severity `important`, or when the diff touches paths flagged as sensitive (`security_paths` glob). Diversity is spent where it pays off.
 
+### Providers
+
+Two adapters in v1 (decision 21):
+
+| Adapter | Covers | Milestone |
+|---|---|---|
+| `anthropic` | Anthropic API | M1 |
+| `openai_compatible` | OpenAI, and any service with a compatible API through a configurable base URL: gateways such as OpenRouter, local servers such as Ollama or vLLM | M2 |
+
+- Compatibility varies between services. At startup, `nyw` checks that each configured model supports tool calls and reports its token usage, and refuses to start with a clear message otherwise.
+- API keys are read from the environment only. A key found in `.nyw.yaml` is an error.
+- The agent used as fixer is chosen in M4.
+
 ## Cost accounting
 
 - Every call logs input / output / cache tokens and the **dollar cost** computed from the pricing table.
