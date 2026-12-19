@@ -78,6 +78,7 @@ Code only checks that the scenario is present; C judges its quality. Requiring e
 | `rejected` | Refused, with justification |
 | `deleted` | Removed by reflection |
 | `escalated` | Important disagreement, handed to a human |
+| `disputed` | Unresolved doubt from C, not escalated: listed, not fixed |
 | `fixed` | Fixed and verified by a test |
 | `fixed_untested` | Fixed, test waiver accepted |
 
@@ -87,13 +88,19 @@ They refer to findings by id:
 
 - C: `finding_id`, `verdict`, `reason`, and `evidence[]` (mandatory for `DISAGREE_EVIDENCE`).
 - Reflection: deletions only, with `finding_id` and `reason`.
-- Final report: findings, merges, number of findings dropped per reason, `fixed_untested` listed separately with their `alternative_check`, cost and stop reason.
+- Final report: findings, merges, number of findings dropped per reason, `fixed_untested` listed separately with their `alternative_check`, `disputed` findings, cost and stop reason.
 
 ## Unresolved disagreements
 
 A `DISAGREE_EVIDENCE` still unresolved after the inner loop makes the finding `rejected`: C brought evidence that R could not answer. It stays listed in the report.
 
-A `DISAGREE_CONCERN` still unresolved after the inner loop is **escalated to a human when its severity is `important`**. Escalation can be turned off (`escalation.enabled: false`). What happens to the others (lower severity, or escalation off) is **[TBD]** ([open question](roadmap.md#open-questions)). A score-based mode is deferred until evaluation data allows calibration.
+A `DISAGREE_CONCERN` still unresolved after the inner loop is **escalated to a human when its severity is `important`**. Escalation can be turned off (`escalation.enabled: false`). The others (minor severity, or escalation off) become `disputed` (decision 20):
+
+- they are listed in a collapsed "Disputed" section of the report, with the arguments of R and C, `important` ones first;
+- they are not sent to F and do not block the loop from stopping;
+- in CI, they appear in the summary only, never as inline comments.
+
+A score-based mode is deferred until evaluation data allows calibration.
 
 ## Ledger deduplication
 

@@ -16,7 +16,6 @@ After M3, only if measurements justify it: `golang.org/x/tools` call graph for G
 ## Open questions
 
 1. **Blast-radius details**: which pure-Go parser (candidates: `gotreesitter`, `transit`), to be tested against plain `git grep` on real Go, Python and TypeScript repos? Which token cap?
-2. **Non-escalated `DISAGREE_CONCERN`** (lower severity, or escalation off): drop, or list in the report?
-3. **LLM provider(s)** for v1 ([non-goals](architecture.md#non-goals)).
+2. **LLM provider(s)** for v1 ([non-goals](architecture.md#non-goals)).
 
 Deferred until measured: large-diff thresholds and splitting (decision 12).

@@ -26,6 +26,7 @@ Context variants, on the same PRs and model: diff only, `nyw` context without gi
 - **Recall on bugs outside the changed files**, reported separately (blast radius)
 - **Valid findings deleted by reflection**, from the logged deletions
 - **Deduplication errors**: wrong merges and missed duplicates, from the logged merges
+- **Real bugs among `disputed` findings**, to check that listing them without a fix is the right choice
 - Total tokens and **USD per PR**, broken down by role
 - Mean rounds before stop, distribution of stop reasons
 - Fixer outcomes: verified fixes, `fixed_untested`, `unverified_fix`, **regressions introduced** (a proxy for sycophancy)
