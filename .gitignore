@@ -1,0 +1,6 @@
+# Build output
+/bin/
+
+# Test output
+*.test
+*.out

@@ -4,7 +4,7 @@
 
 A cost-bounded, adversarial code review loop driven by a deterministic orchestrator.
 
-**Status: design phase. There is no code to run yet.**
+**Status: early development. Only the skeleton exists: `nyw` cannot review code yet.** See the [roadmap](docs/roadmap.md).
 
 ## The idea
 

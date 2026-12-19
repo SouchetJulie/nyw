@@ -1,0 +1,46 @@
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - contextcheck
+    - depguard
+    - errorlint
+    - exhaustive
+    - gocritic
+    - gosec
+    - misspell
+    - nilerr
+    - noctx
+    - nolintlint
+    - revive
+    - unconvert
+    - unparam
+    - wrapcheck
+  settings:
+    depguard:
+      rules:
+        # Decisions 1 and 18: the orchestrator depends on interfaces only.
+        orchestrator:
+          files:
+            - "**/internal/orchestrator/**"
+          deny:
+            - pkg: github.com/SouchetJulie/nyw/internal/providers/
+              desc: the orchestrator must not import a concrete LLM provider, use the interface in internal/providers
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/SouchetJulie/nyw
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
