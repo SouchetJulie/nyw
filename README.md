@@ -31,3 +31,9 @@ diff ─► pre-checks ─► reviewer ⇄ critic ─► ledger ─► reflectio
 | [Development](docs/development.md) | Repository layout, modularity, quality |
 | [Roadmap](docs/roadmap.md) | Milestones and open questions |
 | [Decisions](DECISIONS.md) | Log of every decision, with [ADRs](docs/adr/) for the major ones |
+
+## License
+
+Copyright 2026 [@SouchetJulie](https://github.com/SouchetJulie)
+
+Licensed under the [Apache License 2.0](LICENSE).
