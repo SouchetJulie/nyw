@@ -34,6 +34,10 @@ func (anyRepo) Enclosing(_ context.Context, _ Side, file string, line int) (stri
 	return fmt.Sprintf("%s#%d", file, line/10), nil
 }
 
+func (anyRepo) Origin(_ Side, _ string, lines LineRange) (Origin, bool) {
+	return OriginCall, lines.Start%2 == 0
+}
+
 func FuzzParse(f *testing.F) {
 	example, err := json.Marshal([]any{validFinding()})
 	if err != nil {
@@ -57,12 +61,13 @@ func FuzzParse(f *testing.F) {
 	f.Fuzz(func(t *testing.T, raw []byte) {
 		repo := anyRepo{}
 		env := Env{
-			Round:   1,
-			IDs:     &Sequence{},
-			Source:  repo,
-			Diff:    repo,
-			Symbols: repo,
-			KnownID: func(id string) bool { return id == "F1" },
+			Round:      1,
+			IDs:        &Sequence{},
+			Source:     repo,
+			Diff:       repo,
+			Symbols:    repo,
+			Provenance: repo,
+			KnownID:    func(id string) bool { return id == "F1" },
 		}
 
 		result, err := Parse(context.Background(), raw, env)
@@ -102,7 +107,7 @@ func checkInvariants(t *testing.T, f Finding) {
 		t.Fatalf("empty text kept: %+v", f)
 	case !severities[f.Severity] || !categories[f.Category]:
 		t.Fatalf("value outside its set kept: %+v", f)
-	case len(f.Evidence) == 0 || len(f.EvidenceText) != len(f.Evidence) || len(f.EvidenceOrigin) != len(f.Evidence):
+	case len(f.Evidence) == 0 || len(f.Evidence) > MaxEvidence || len(f.EvidenceText) != len(f.Evidence) || len(f.EvidenceOrigin) != len(f.Evidence):
 		t.Fatalf("evidence, text and origins do not match: %+v", f)
 	case f.Anchor.File != f.Evidence[0].File:
 		t.Fatalf("anchor %q is not the first evidence %q", f.Anchor.File, f.Evidence[0].File)
@@ -117,7 +122,7 @@ func checkInvariants(t *testing.T, f Finding) {
 			t.Fatalf("unsafe path kept: %q", e.File)
 		}
 
-		if e.Lines.Start < 1 || e.Lines.End < e.Lines.Start || !sides[e.Side] {
+		if e.Lines.Start < 1 || e.Lines.End < e.Lines.Start || e.Lines.Len() > MaxEvidenceLines || !sides[e.Side] {
 			t.Fatalf("invalid citation kept: %+v", e)
 		}
 	}

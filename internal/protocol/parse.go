@@ -16,6 +16,13 @@ import (
 // exist in the requested version.
 var ErrNotFound = errors.New("no such lines")
 
+// Limits on what one finding may cite, so that a hostile output cannot make
+// the orchestrator copy whole files into the ledger and the next prompts.
+const (
+	MaxEvidence      = 10 // citations per finding
+	MaxEvidenceLines = 50 // lines per citation
+)
+
 // ErrMalformedOutput means the reviewer's output is not a JSON array.
 var ErrMalformedOutput = errors.New("reviewer output is not a JSON array of findings")
 
@@ -23,6 +30,9 @@ var ErrMalformedOutput = errors.New("reviewer output is not a JSON array of find
 type Source interface {
 	// Lines returns exactly the lines of the range, without line endings,
 	// or an error wrapping ErrNotFound if the file or a line does not exist.
+	// Only files tracked by git are read, and symbolic links are not followed:
+	// a citation must not reach ignored files or anything outside the
+	// repository.
 	Lines(ctx context.Context, side Side, file string, lines LineRange) ([]string, error)
 }
 
@@ -165,6 +175,12 @@ func Parse(ctx context.Context, raw []byte, env Env) (Result, error) {
 		result.Dropped[reason]++
 	}
 
+	// Ids are given only once the whole output is read, so that a failed
+	// read does not use up ids.
+	for i := range result.Findings {
+		result.Findings[i].ID = env.IDs.Next()
+	}
+
 	return result, nil
 }
 
@@ -269,6 +285,10 @@ func evidenceList(raw json.RawMessage) ([]Evidence, DropReason) {
 		return nil, DropNoEvidence
 	}
 
+	if len(items) > MaxEvidence {
+		return nil, DropInvalidEvidence
+	}
+
 	list := make([]Evidence, 0, len(items))
 
 	for _, item := range items {
@@ -300,12 +320,12 @@ func evidence(item json.RawMessage) (Evidence, bool) {
 	}
 
 	lines, ok := lineRange(raw.Lines)
-	if !ok {
+	if !ok || lines.Len() > MaxEvidenceLines {
 		return Evidence{}, false
 	}
 
 	side := SideNew
-	if !isNull(raw.Side) {
+	if !isAbsent(raw.Side) {
 		if side, ok = enum(raw.Side, sides); !ok {
 			return Evidence{}, false
 		}
@@ -315,7 +335,9 @@ func evidence(item json.RawMessage) (Evidence, bool) {
 }
 
 // localPath cleans a repository-relative, slash-separated path, and refuses
-// any path that could leave the repository.
+// any path that could leave the repository or enter a .git directory, at any
+// depth (submodules have their own) and in any case (case-insensitive file
+// systems). Git never tracks such paths, so no real citation is lost.
 func localPath(p string) (string, bool) {
 	if p == "" || strings.ContainsAny(p, "\x00\\") {
 		return "", false
@@ -324,6 +346,12 @@ func localPath(p string) (string, bool) {
 	clean := path.Clean(p)
 	if path.IsAbs(clean) || clean == "." || clean == ".." || strings.HasPrefix(clean, "../") {
 		return "", false
+	}
+
+	for segment := range strings.SplitSeq(clean, "/") {
+		if strings.EqualFold(segment, ".git") {
+			return "", false
+		}
 	}
 
 	return clean, true
@@ -395,6 +423,13 @@ func isObject(raw json.RawMessage) bool {
 	return len(trimmed) > 0 && trimmed[0] == '{'
 }
 
+// isAbsent reports a missing, null or blank value.
+func isAbsent(raw json.RawMessage) bool {
+	var s string
+
+	return isNull(raw) || (json.Unmarshal(raw, &s) == nil && strings.TrimSpace(s) == "")
+}
+
 func isNull(raw json.RawMessage) bool {
 	trimmed := bytes.TrimSpace(raw)
 
@@ -436,7 +471,6 @@ func (env Env) complete(ctx context.Context, written Written) (Finding, DropReas
 	}
 
 	return Finding{
-		ID:              env.IDs.Next(),
 		Round:           env.Round,
 		Written:         written,
 		Anchor:          anchor,

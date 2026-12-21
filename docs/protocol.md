@@ -41,8 +41,9 @@ Parsing details (`internal/protocol`):
 
 - R's output is a JSON array of findings; anything else fails the whole output. Unknown keys are ignored.
 - Each invalid finding is dropped for the first rule it breaks, and counted per reason: `malformed` (not an object), `missing_title`, `invalid_severity`, `incomplete_scenario`, `no_evidence`, `invalid_evidence`, `evidence_not_found`, `no_evidence_in_diff`. Replaced categories and ignored `duplicate_of` are counted too.
-- Category, severity and side are trimmed and lowercased. `side` defaults to `new`. `lines` is `"42"`, `"42-44"` or `42`.
-- A path must stay inside the repository: absolute paths, `..` and backslashes make the citation invalid.
+- Category, severity and side are trimmed and lowercased. `side` defaults to `new` when missing or blank. `lines` is `"42"`, `"42-44"` or `42`.
+- A finding cites at most 10 ranges of at most 50 lines each; beyond that, its evidence is invalid. This keeps a hostile output from copying whole files into the ledger and the next prompts.
+- A path must stay inside the repository and out of any `.git` directory: absolute paths, `..`, backslashes and a `.git` segment at any depth (in any case) make the citation invalid. Only files tracked by git are read, without following symbolic links.
 - "In the diff" means an added line (`new`) or a deleted line (`old`), not a context line.
 
 ### Added by the orchestrator

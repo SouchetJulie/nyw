@@ -227,6 +227,15 @@ func TestParseDrops(t *testing.T) {
 		{"lines not a number", setEvidence(cite("report.go", "forty", "new")), DropInvalidEvidence},
 		{"negative line number", setEvidence(map[string]any{"file": "report.go", "lines": -3}), DropInvalidEvidence},
 		{"unknown side", setEvidence(cite("report.go", "43", "both")), DropInvalidEvidence},
+		{"too many citations", func(f map[string]any) {
+			citations := make([]any, MaxEvidence+1)
+			for i := range citations {
+				citations[i] = cite("report.go", "43", "new")
+			}
+
+			f["evidence"] = citations
+		}, DropInvalidEvidence},
+		{"citation too long", setEvidence(cite("report.go", "1-51", "new")), DropInvalidEvidence},
 		{"one bad citation among good ones", func(f map[string]any) {
 			f["evidence"] = append(f["evidence"].([]any), "oops")
 		}, DropInvalidEvidence},
@@ -309,6 +318,20 @@ func TestParseAccepts(t *testing.T) {
 				want := Evidence{File: "report.go", Lines: LineRange{Start: 43, End: 43}, Side: SideNew}
 				if f.Evidence[0] != want || f.Evidence[1] != want {
 					t.Errorf("evidence = %+v, want twice %+v", f.Evidence, want)
+				}
+			},
+		},
+		{
+			name: "longest citation, blank side",
+			mutate: func(f map[string]any) {
+				f["evidence"] = []any{map[string]any{"file": "report.go", "lines": "1-50", "side": " "}}
+			},
+			check: func(t *testing.T, f Finding) {
+				t.Helper()
+
+				want := Evidence{File: "report.go", Lines: LineRange{Start: 1, End: MaxEvidenceLines}, Side: SideNew}
+				if f.Evidence[0] != want {
+					t.Errorf("evidence = %+v, want %+v", f.Evidence[0], want)
 				}
 			},
 		},
@@ -572,5 +595,97 @@ func TestParseEmptyArray(t *testing.T) {
 	result, err := Parse(context.Background(), []byte(" [ ] "), newEnv(newRepo()))
 	if err != nil || len(result.Findings) != 0 || len(result.Dropped) != 0 {
 		t.Errorf("got %+v, %v; want no finding and no error", result, err)
+	}
+}
+
+// shortSource returns one line less than asked, breaking its contract.
+type shortSource struct{ *fakeRepo }
+
+func (s shortSource) Lines(ctx context.Context, side Side, file string, lines LineRange) ([]string, error) {
+	got, err := s.fakeRepo.Lines(ctx, side, file, lines)
+
+	return got[:len(got)-1], err
+}
+
+func TestParseDropsShortRead(t *testing.T) {
+	t.Parallel()
+
+	env := newEnv(newRepo())
+	env.Source = shortSource{newRepo()}
+
+	result := parse(t, env, validFinding())
+	if want := map[DropReason]int{DropEvidenceNotFound: 1}; !reflect.DeepEqual(result.Dropped, want) {
+		t.Errorf("dropped = %v, want %v", result.Dropped, want)
+	}
+}
+
+func TestParseKeepsIDsOnFailure(t *testing.T) {
+	t.Parallel()
+
+	ids := &Sequence{}
+	reads := 2 // the two citations of the first finding
+
+	failing := newEnv(newRepo())
+	failing.IDs = ids
+	failing.Source = failAfter{left: &reads}
+
+	// The first finding is valid, the second hits the read error.
+	if _, err := Parse(context.Background(), mustJSON(t, []any{validFinding(), validFinding()}), failing); err == nil {
+		t.Fatal("Parse succeeded, want the read error")
+	}
+
+	working := newEnv(newRepo())
+	working.IDs = ids
+
+	if got := parse(t, working, validFinding()).Findings[0].ID; got != "F1" {
+		t.Errorf("id after a failed read = %q, want F1", got)
+	}
+}
+
+// failAfter serves the first reads from a healthy repository, then fails.
+type failAfter struct {
+	left *int
+}
+
+func (f failAfter) Lines(ctx context.Context, side Side, file string, lines LineRange) ([]string, error) {
+	if *f.left == 0 {
+		return nil, errors.New("disk on fire")
+	}
+
+	*f.left--
+
+	return newRepo().Lines(ctx, side, file, lines)
+}
+
+func TestLocalPath(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		in, want string
+		ok       bool
+	}{
+		{in: "report.go", want: "report.go", ok: true},
+		{in: "./a//b/../c.go", want: "a/c.go", ok: true},
+		{in: ".gitignore", want: ".gitignore", ok: true},
+		{in: ".github/workflows/ci.yml", want: ".github/workflows/ci.yml", ok: true},
+		{in: "src/.git.go", want: "src/.git.go", ok: true},
+		{in: ""},
+		{in: "."},
+		{in: "/etc/passwd"},
+		{in: "../secret"},
+		{in: "a/../../secret"},
+		{in: `a\b`},
+		{in: "a\x00b"},
+		{in: ".git/config"},
+		{in: "vendor/lib/.git/config"},
+		{in: ".GIT/config"},
+		{in: "sub/.Git"},
+	}
+
+	for _, tt := range tests {
+		got, ok := localPath(tt.in)
+		if got != tt.want || ok != tt.ok {
+			t.Errorf("localPath(%q) = %q, %v; want %q, %v", tt.in, got, ok, tt.want, tt.ok)
+		}
 	}
 }
