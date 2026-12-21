@@ -41,5 +41,8 @@ done
 # 4. TypeScript 5 for the TypeScript oracle (version pinned in package.json).
 (cd "$HERE/oracle-ts" && npm ci)
 
+# 5. jedi for the Python oracle (version pinned in requirements.txt).
+(cd "$HERE" && { [ -d .venv ] || python3 -m venv .venv; } && .venv/bin/pip install -q -r oracle-py/requirements.txt)
+
 du -sh -- */ | sort -h
 echo "done"

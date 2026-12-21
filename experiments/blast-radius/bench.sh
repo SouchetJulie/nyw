@@ -2,23 +2,25 @@
 # Wider blast-radius test (issue #1). Builds one binary per tool, then:
 #   1. parses every file of each repository with each runtime;
 #   2. runs the diff test with each tool;
-#   3. runs the oracles (go/types, TypeScript) on the small and medium repositories.
-# Usage: ./bench.sh   (BENCH = directory of the clones, default ~/projects/nyw-bench)
+#   3. runs the oracles (go/types, TypeScript, jedi) on the small and medium repositories.
+# Usage: ./bench.sh   (BENCH = directory of the clones, default ~/projects/nyw-bench;
+#                     PY = Python with jedi, default .venv/bin/python made by fetch.sh)
 set -euo pipefail
 cd "$(dirname "$0")"
 
 BENCH=${BENCH:-$HOME/projects/nyw-bench}
 COMMITS=${COMMITS:-20}
+PY=${PY:-.venv/bin/python}
 # git grep hits depend only on repository, commit and name: computed once,
 # shared by all tools. Delete the directory to start afresh.
 GREP_CACHE=${GREP_CACHE:-cache/grep}
 RUNTIMES=(gotreesitter bonsai gositter)
 SUBSET="grammar_subset grammar_subset_go grammar_subset_python grammar_subset_typescript grammar_subset_javascript grammar_subset_java grammar_subset_rust"
 
-# repository:language:oracle (go, ts or -)
+# repository:language:oracle (go, ts, py or -)
 REPOS=(
 	gin:go:go caddy:go:go terraform:go:-
-	requests:python:- scikit-learn:python:- django:python:-
+	requests:python:py scikit-learn:python:py django:python:py
 	darkreader:typescript:ts vue:typescript:ts material-ui:typescript:-
 	axios:javascript:ts babel:javascript:-
 	gson:java:- lucene:java:-
@@ -50,10 +52,12 @@ for entry in "${REPOS[@]}"; do
 	for tool in grep "${RUNTIMES[@]}"; do
 		"bin/br-$tool" -mode diff -tool "$tool" -repo "$r" -lang "$lang" -commits "$COMMITS" -grep-cache "$GREP_CACHE" > "results/$repo-$tool.jsonl" 2>> $S
 	done
-	# The oracle reads the symbols found by gotreesitter.
+	# The oracle reads the symbols found by gositter, the chosen runtime.
+	in=results/$repo-gositter.jsonl out=results/$repo-oracle.jsonl
 	case $oracle in
-	go) bin/oracle-go -repo "$r" < "results/$repo-gotreesitter.jsonl" > "results/$repo-oracle.jsonl" || echo "oracle failed: $repo" >> $S ;;
-	ts) node oracle-ts/oracle.js "$r" < "results/$repo-gotreesitter.jsonl" > "results/$repo-oracle.jsonl" || echo "oracle failed: $repo" >> $S ;;
+	go) bin/oracle-go -repo "$r" < "$in" > "$out" || echo "oracle failed: $repo" >> $S ;;
+	ts) node oracle-ts/oracle.js "$r" < "$in" > "$out" || echo "oracle failed: $repo" >> $S ;;
+	py) "$PY" -I oracle-py/oracle.py "$r" < "$in" > "$out" || echo "oracle failed: $repo" >> $S ;;
 	esac
 done
 

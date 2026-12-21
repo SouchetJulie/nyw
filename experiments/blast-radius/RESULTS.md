@@ -6,9 +6,9 @@ This document reports two runs. The second one, on 16 repositories and 6 languag
 
 ## Summary
 
-- **Recall is what matters, and a parser gets it.** With usages found by `git grep -w` and only the hits inside comments or strings dropped, recall against type-checked references is 0.99–1.00 on Go, TypeScript and JavaScript. Plain `git grep` with regex definitions drops to 0.92 on one repository, because its regexes miss definitions.
-- **Precision is low (0.04–0.44) and the noise is predictable.** Almost all wrong hits come from methods with very common names (`value`, `render`, `get`, `Close`). Skipping symbols with more than 500 hits raises pooled precision from 0.11 to 0.33 and cuts the volume by three, for a recall of 0.97. Ranking under the token cap must handle this.
-- **`bonsai` and `gositter` return exactly the same results**, line for line, on all 16 repositories. `gotreesitter` matches them except on Python, where its tree departs from upstream tree-sitter and our rules miss module and class variables.
+- **Recall is what matters, and a parser gets it.** With usages found by `git grep -w` and only the hits inside comments or strings dropped, `gositter` finds 0.99–1.00 of the references given by the oracles: type checkers for Go, TypeScript and JavaScript, jedi for Python. Plain `git grep` with regex definitions misses changed symbols, and with them up to 72 % of the references (django).
+- **Precision is low (0.04–0.44 for `gositter`) and the noise is predictable.** Almost all wrong hits come from methods with very common names (`value`, `render`, `get`, `fit`, `__init__`). Skipping symbols with more than 500 hits raises pooled precision from 0.12 to 0.33 and cuts the volume by almost three, for a recall of 0.98. Ranking under the token cap must handle this.
+- **`bonsai` and `gositter` return exactly the same results**, line for line, on all 16 repositories. `gotreesitter` matches them except on Python, where its tree departs from upstream tree-sitter: it misses module and class variables, and up to 17 % of the references (scikit-learn).
 - **`gositter` is the fastest (20 s for 37,475 files, against 34 s and 37 s) and the smallest (9.7 MB for 6 languages, against 15.7 MB and 16.4 MB).**
 - **All upstream grammars lag behind recent syntax.** Errors stay local to the statement, and the rest of the file is analysed normally.
 
@@ -61,15 +61,17 @@ The `parse` test parses every file of the language at the head commit and counts
 
 ### Oracles, precision and recall
 
-The oracles give the exact references of each changed symbol found by `gotreesitter`; other tools' symbols are matched to them by commit, name and file.
+The oracles give the references of each changed symbol found by a parser (`gotreesitter` for Go and TypeScript, `gositter` for Python, where `gotreesitter` finds fewer symbols); each tool's symbols are matched to them by commit, name and file. Every oracle works on the commit exported with `git archive`, offline.
 
-- **Go** (`oracle-go/`): `go/packages` and `go/types`, tests included, on the commit exported with `git archive`, offline. References are the `types.Info.Uses` whose object has the same declaration position.
+- **Go** (`oracle-go/`): `go/packages` and `go/types`, tests included. References are the `types.Info.Uses` whose object has the same declaration position.
 - **TypeScript and JavaScript** (`oracle-ts/oracle.js`): the TypeScript 5.9.3 language service, `findReferences` on the name of the definition, with the repository's `tsconfig.json` and `allowJs`.
+- **Python** (`oracle-py/oracle.py`): jedi 0.20.2, `get_references` over the project, with `src/` added to the import path when the repository has one. jedi infers types statically and runs no code. It is weaker than a type checker: it does not follow untyped values (`s.get(url)` when it cannot infer `s`) nor attributes declared by annotation at class level (`headers: CaseInsensitiveDict`, then `self.headers`). Against jedi, precision is therefore underestimated and recall is measured on the references jedi can see.
 
 A kept hit is **right** if the oracle has a reference on the same file and line.
 
 - **Precision** = right / kept: when the tool says "usage here", how often it is one.
-- **Recall** = right / references: how many of the real usages the tool found.
+- **Recall** = right / references: how many of the real usages the tool found, for the symbols the tool found.
+- **Recall, all symbols**: the same, counting as missed every reference of a changed symbol that the tool did not find at all.
 
 For nyw, recall matters most: a missed usage can hide a bug outside the diff, and no later step will find it. Low precision costs tokens, which ranking can limit.
 
@@ -77,23 +79,33 @@ For nyw, recall matters most: a missed usage can hide a bug outside the diff, an
 
 ### Quality against the oracles
 
-| Repository | Tool | Symbols | Right | Extra | Missed | Precision | Recall |
-|---|---|---|---|---|---|---|---|
-| gin | `git grep` | 273 | 1,293 | 2,140 | 2 | 0.38 | 1.00 |
-| gin | parsers | 280 | 1,298 | 1,653 | 0 | 0.44 | 1.00 |
-| caddy | `git grep` | 114 | 884 | 3,844 | 1 | 0.19 | 1.00 |
-| caddy | parsers | 115 | 884 | 3,073 | 1 | 0.22 | 1.00 |
-| darkreader | `git grep` | 49 | 168 | 790 | 4 | 0.18 | 0.98 |
-| darkreader | parsers | 60 | 195 | 767 | 0 | 0.20 | 1.00 |
-| vue | `git grep` | 26 | 669 | 267 | 1 | 0.71 | 1.00 |
-| vue | parsers | 45 | 719 | 17,338 | 0 | 0.04 | 1.00 |
-| axios | `git grep` | 103 | 626 | 2,598 | 54 | 0.19 | 0.92 |
-| axios | parsers | 150 | 1,066 | 9,329 | 6 | 0.10 | 0.99 |
+| Repository | Tool | Symbols | Symbols missed | Right | Extra | Missed | Precision | Recall | Recall, all symbols |
+|---|---|---|---|---|---|---|---|---|---|
+| gin | `git grep` | 273 | 7 | 1,293 | 2,140 | 2 | 0.38 | 1.00 | 1.00 |
+| gin | parsers | 280 | 0 | 1,298 | 1,653 | 0 | 0.44 | 1.00 | 1.00 |
+| caddy | `git grep` | 114 | 1 | 884 | 3,844 | 1 | 0.19 | 1.00 | 1.00 |
+| caddy | parsers | 115 | 0 | 884 | 3,073 | 1 | 0.22 | 1.00 | 1.00 |
+| darkreader | `git grep` | 49 | 11 | 168 | 790 | 4 | 0.18 | 0.98 | 0.86 |
+| darkreader | parsers | 60 | 0 | 195 | 767 | 0 | 0.20 | 1.00 | 1.00 |
+| vue | `git grep` | 26 | 19 | 669 | 267 | 1 | 0.71 | 1.00 | 0.93 |
+| vue | parsers | 45 | 0 | 719 | 17,338 | 0 | 0.04 | 1.00 | 1.00 |
+| axios | `git grep` | 103 | 47 | 626 | 2,598 | 54 | 0.19 | 0.92 | 0.58 |
+| axios | parsers | 150 | 0 | 1,066 | 9,329 | 6 | 0.10 | 0.99 | 0.99 |
+| requests | `git grep` | 249 | 88 | 1,265 | 2,455 | 13 | 0.34 | 0.99 | 0.91 |
+| requests | `gotreesitter` | 255 | 82 | 1,298 | 1,333 | 4 | 0.49 | 1.00 | 0.93 |
+| requests | `bonsai`, `gositter` | 337 | 0 | 1,391 | 3,797 | 6 | 0.27 | 1.00 | 1.00 |
+| scikit-learn | `git grep` | 75 | 13 | 226 | 10,866 | 10 | 0.02 | 0.96 | 0.80 |
+| scikit-learn | `gotreesitter` | 76 | 12 | 236 | 7,331 | 0 | 0.03 | 1.00 | 0.83 |
+| scikit-learn | `bonsai`, `gositter` | 88 | 0 | 283 | 7,349 | 0 | 0.04 | 1.00 | 1.00 |
+| django | `git grep` | 54 | 24 | 149 | 3,831 | 3 | 0.04 | 0.98 | 0.28 |
+| django | `gotreesitter` | 70 | 8 | 521 | 2,936 | 0 | 0.15 | 1.00 | 0.99 |
+| django | `bonsai`, `gositter` | 78 | 0 | 525 | 3,151 | 0 | 0.14 | 1.00 | 1.00 |
 
-"Parsers" stands for `gotreesitter`, `bonsai` and `gositter`, whose results are identical on these five repositories.
+"Parsers" stands for `gotreesitter`, `bonsai` and `gositter`, whose results are identical on the Go, TypeScript and JavaScript repositories.
 
-- The parsers find more changed symbols than the regexes (45 against 26 on vue), and so more right usages.
+- The parsers find more changed symbols than the regexes (45 against 26 on vue), and so more right usages. On django, the symbols that `git grep` misses hold 72 % of the references.
 - The high precision of `git grep` on vue is not a better result: it misses the methods whose names cause the noise.
+- The few references missed by `gositter` on requests are those of names shorter than 3 characters (`KD`, `ok`, `_D`), which the test does not search on purpose.
 - Depending on the repository, the filter drops 6–32 % of the raw hits of the parsers (`summary.txt`).
 
 ### Where the noise comes from
@@ -107,15 +119,18 @@ For nyw, recall matters most: a missed usage can hide a bug outside the diff, an
 | axios | `get` | method | 853 | 1 |
 | caddy | `Close` | method | 572 | 4 |
 | gin | `Header` | method | 325 | 0 |
+| scikit-learn | `fit` | method, `cluster/_hdbscan/hdbscan.py` | 6,183 | 1 |
+| django | `__init__` | method, `conf/__init__.py` | 1,536 | 0 |
+| requests | `headers` | class attribute (jedi finds no reference, see the oracles) | 168 | 0 |
 
-Effect of skipping every symbol above a number of kept hits (`gositter`, five repositories pooled):
+Effect of skipping every symbol above a number of kept hits (`gositter`, the eight repositories with an oracle pooled):
 
 | Hits per symbol, at most | Symbols skipped | Kept hits | Precision | Recall |
 |---|---|---|---|---|
-| no limit | 0 | 36,322 | 0.11 | 1.00 |
-| 500 | 20 | 12,104 | 0.33 | 0.97 |
-| 200 | 34 | 8,404 | 0.42 | 0.85 |
-| 100 | 63 | 4,447 | 0.42 | 0.45 |
+| no limit | 0 | 52,818 | 0.12 | 1.00 |
+| 500 | 25 | 19,003 | 0.33 | 0.98 |
+| 200 | 42 | 14,438 | 0.38 | 0.87 |
+| 100 | 82 | 8,660 | 0.43 | 0.59 |
 
 This is not the ranking itself, only a sign of what it can gain: a few common names hold most of the noise.
 
@@ -129,7 +144,7 @@ This is not the ranking itself, only a sign of what it can gain: a few common na
 | scikit-learn | 7,567 | 7,632 |
 | django | 3,457 | 3,676 |
 
-Cause: `gotreesitter` returns `module > assignment` where upstream tree-sitter-python, `bonsai` and `gositter` return `module > expression_statement > assignment`. Our rule for module and class variables follows the upstream shape, so `gotreesitter` misses them (82 symbols in requests, such as `CONTENT_CHUNK_SIZE`). There is no Python oracle, so the loss of recall is not measured.
+Cause: `gotreesitter` returns `module > assignment` where upstream tree-sitter-python, `bonsai` and `gositter` return `module > expression_statement > assignment`. Our rule for module and class variables follows the upstream shape, so `gotreesitter` misses them (82 symbols in requests, such as `CONTENT_CHUNK_SIZE`). Against jedi, `gotreesitter` loses 7 % of the references on requests, 17 % on scikit-learn and 1 % on django (table above).
 
 **Parse errors and time** (all files, head commit):
 
@@ -178,11 +193,24 @@ An error stays local: tree-sitter recovers, and the definitions and usages of th
 
 `gotreesitter` was built with `grammar_subset` tags for the 6 grammars and `gotreesitter_no_copyleft`.
 
+## Alternatives outside tree-sitter
+
+The three runtimes agree because they share the upstream grammars and our rules. Another syntax parser would not change much: recall is already 0.99–1.00, and the noise comes from searching by name, which no parser fixes. Only name resolution, that is semantic analysis, would raise precision. Not tested here:
+
+| Family | Examples | Gain | Cost for nyw |
+|---|---|---|---|
+| Parser of the language itself | `go/parser` and `go/types` (pure Go); Python `ast`, TypeScript compiler, `syn` (Rust) | Exact references for Go | Outside Go, one runtime per language: no more single static binary (decision 8) |
+| Language servers (LSP) | gopls, pyright, tsserver, rust-analyzer, jdtls | Exact or inferred references | One server to install per language, the project's dependencies installed, slow on large repositories |
+| SCIP indexes | scip-go, scip-python, scip-typescript, scip-java, rust-analyzer | References in one common format | Same as language servers, plus an indexing step |
+| Other syntax tools | universal-ctags, ast-grep, semgrep | None | ctags gives definitions only; ast-grep and semgrep are built on tree-sitter |
+
+A possible later extension, to be measured first: an optional precise mode, with `go/types` for Go and an existing language server or SCIP index for the other languages, falling back to search by name.
+
 ## Decision
 
 `gositter`, chosen on 2026-12-21:
 
-- it gives upstream trees, so the definition rules are written once against the upstream node types;
+- it gives upstream trees, so the definition rules are written once against the upstream node types; `gotreesitter` departs from them on Python and loses references there;
 - it is the fastest and the smallest;
 - its weak points are its youth and a few TypeScript forms that its grammar does not parse (variance annotations, `import('…')` types in interfaces).
 
@@ -197,7 +225,8 @@ Consequences for the implementation:
 
 ## Limits
 
-- 20 commits per repository; the oracles cover Go, TypeScript and JavaScript on five small or medium repositories only.
+- 20 commits per repository; the oracles cover Go, Python, TypeScript and JavaScript on eight small or medium repositories, not Java nor Rust.
+- The Python oracle (jedi) infers types and misses dynamic references; see the oracles.
 - The Go oracle loads each commit offline: when a dependency of an old commit is missing from the module cache, some packages fail to type-check (up to 335 errors on caddy), and their references are missing. Precision may be a little underestimated there.
 - The TypeScript oracle does not install the repositories' dependencies; references through external packages are not resolved.
 - A hit is matched by line: two usages on one line count once.
@@ -207,7 +236,7 @@ Consequences for the implementation:
 ## Reproduce
 
 ```sh
-./fetch.sh   # clones and dependencies, needs network
+./fetch.sh   # clones and dependencies (Go modules, TypeScript, jedi in .venv), needs network
 ./bench.sh   # ~1 hour; git grep hits are cached in cache/grep
 ```
 

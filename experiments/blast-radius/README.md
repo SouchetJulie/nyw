@@ -16,6 +16,7 @@ It is a separate Go module, so its dependencies do not reach `nyw`.
 | `git.go` | Commit sampling, diffs, `git grep` with an on-disk cache |
 | `oracle-go/` | Exact references with `go/types` |
 | `oracle-ts/oracle.js` | Exact references with the TypeScript 5 language service |
+| `oracle-py/oracle.py` | References inferred by jedi, for Python |
 | `compare.py` | Precision and recall against the oracles |
 | `bench.sh` | Builds everything and runs the whole test |
 
