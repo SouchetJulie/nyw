@@ -27,6 +27,25 @@ jobs:
         with:
           version: v2.16.0
 
+  markdown:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DPRINT_VERSION: 0.67.1
+      DPRINT_SHA256: 86871d5d944a9bd8d8827226ccf9620aa02c8e8165f98c1e6199a301ebb6e44b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install dprint (checksum verified)
+        run: |
+          curl -fsSL -o dprint.zip "https://github.com/dprint/dprint/releases/download/${DPRINT_VERSION}/dprint-x86_64-unknown-linux-gnu.zip"
+          echo "${DPRINT_SHA256}  dprint.zip" | sha256sum -c -
+          unzip -q dprint.zip -d "$RUNNER_TEMP/dprint"
+          rm dprint.zip
+          echo "$RUNNER_TEMP/dprint" >> "$GITHUB_PATH"
+      - run: dprint check
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 10

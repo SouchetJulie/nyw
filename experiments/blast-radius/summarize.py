@@ -39,7 +39,9 @@ def table(head, rows):
     keep = [i for i in range(len(head)) if any(r[i] for r in rows)] if rows else range(len(head))
     head = [head[i] for i in keep]
     rows = [[r[i] for i in keep] for r in rows]
-    lines = ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+    # Numbers are right-aligned.
+    numeric = [bool(rows) and all(re.fullmatch(r"[\d,.]*", r[i]) for r in rows) for i in range(len(head))]
+    lines = ["| " + " | ".join(head) + " |", "|" + "".join("---:|" if n else "---|" for n in numeric)]
     lines += ["| " + " | ".join(r) + " |" for r in rows]
     return "\n".join(lines)
 
@@ -96,9 +98,8 @@ def main(path):
         out.append(table(["Repository", "Tool", "Language"] + labels, rows))
     if compare:
         out += ["", "## Quality against the oracles", ""]
-        for row in compare:
-            cells = [c.strip() for c in row.strip("|").split("|")]
-            out.append("| " + " | ".join(number(c) for c in cells) + " |")
+        cells = [[c.strip() for c in row.strip("|").split("|")] for row in compare]
+        out.append(table(cells[0], [[number(c) for c in r] for r in cells[2:]]))
     if other:
         out += ["", "## Other messages", ""]
         out += [f"- `{o}`" for o in other]

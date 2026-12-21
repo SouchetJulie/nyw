@@ -64,4 +64,6 @@ done
 
 python3 -I compare.py results >> $S
 python3 -I summarize.py $S > results/summary.md
+# Align the tables like the rest of the repository (make lint checks it).
+if command -v dprint > /dev/null; then dprint fmt results/summary.md; fi
 cat results/summary.md
