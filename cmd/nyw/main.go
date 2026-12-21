@@ -24,17 +24,32 @@ Usage:
 
 Commands:
 
-  config show   print each setting, its value and where it comes from
-  version       print the version
-  help          print this help
+  config    inspect the configuration (run "nyw config help")
+  version   print the version
+  help      print this help
+`
 
-Flags of "config show":
+const configUsage = `nyw config inspects the configuration of a run.
+
+Usage:
+
+  nyw config <subcommand> [flags]
+
+Subcommands:
+
+  show   print each setting, its value and where it comes from
+  help   print this help
+
+Flags of "show":
 
   --base ref     branch or ref the change is compared with (default main)
   --config file  repository configuration file (default .nyw.yaml)
   --ci           read the repository configuration from the base branch,
                  as in CI (also when CI=true)
   --max-usd n    hard budget of the run, in US dollars
+
+Sources, strongest first: flags, NYW_* variables, .nyw.yaml, the files it
+extends, ~/.nyw/config.yaml, defaults. See docs/configuration.md.
 `
 
 // Exit codes returned by the command line.
@@ -119,8 +134,17 @@ func dispatch(args []string, stdout io.Writer, sys system) error {
 }
 
 func configCommand(args []string, stdout io.Writer, sys system) error {
-	if len(args) == 0 || args[0] != "show" {
-		return fmt.Errorf("%w: config needs a subcommand: show", errUsage)
+	switch {
+	case len(args) == 0:
+		return fmt.Errorf("%w: config needs a subcommand: show or help", errUsage)
+	case args[0] == "help" || args[0] == "-h" || args[0] == "-help" || args[0] == "--help":
+		if len(args) > 1 {
+			return fmt.Errorf("%w: config help takes no argument, got %q", errUsage, args[1:])
+		}
+
+		return printText(stdout, configUsage)
+	case args[0] != "show":
+		return fmt.Errorf("%w: unknown config subcommand %q", errUsage, args[0])
 	}
 
 	flags := flag.NewFlagSet("config show", flag.ContinueOnError)
@@ -129,7 +153,7 @@ func configCommand(args []string, stdout io.Writer, sys system) error {
 
 	if err := flags.Parse(args[1:]); err != nil {
 		if errors.Is(err, flag.ErrHelp) {
-			return printHelp(stdout)
+			return printText(stdout, configUsage)
 		}
 
 		return fmt.Errorf("%w: %w", errUsage, err)
@@ -181,7 +205,11 @@ func cacheDir(sys system) string {
 }
 
 func printHelp(w io.Writer) error {
-	if _, err := io.WriteString(w, usage); err != nil {
+	return printText(w, usage)
+}
+
+func printText(w io.Writer, text string) error {
+	if _, err := io.WriteString(w, text); err != nil {
 		return fmt.Errorf("print help: %w", err)
 	}
 
