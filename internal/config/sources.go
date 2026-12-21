@@ -32,15 +32,22 @@ func (g ExecGit) ReadFile(ctx context.Context, ref, name string) ([]byte, error)
 		return nil, fmt.Errorf("ref %q not found; in CI, fetch it (e.g. fetch-depth: 0): %w", ref, err)
 	}
 
-	// One line "<mode> <type> <object>\t<path>" if the path exists.
-	listed, err := g.run(ctx, "ls-tree", "--end-of-options", ref, "--", name)
+	// One entry "<mode> <type> <object>\t<path>\x00" if the path exists; -z
+	// keeps the path as is instead of quoting non-ASCII characters.
+	listed, err := g.run(ctx, "ls-tree", "-z", "--end-of-options", ref, "--", name)
 	if err != nil {
 		return nil, err
 	}
 
-	meta, listedName, _ := strings.Cut(strings.TrimSuffix(string(listed), "\n"), "\t")
-	if fields := strings.Fields(meta); listedName != name || len(fields) != 3 || fields[1] != "blob" {
+	meta, listedName, _ := strings.Cut(strings.TrimSuffix(string(listed), "\x00"), "\t")
+
+	fields := strings.Fields(meta)
+	if listedName != name || len(fields) != 3 || fields[1] != "blob" {
 		return nil, ErrNotExist // missing, a directory or a submodule
+	}
+
+	if fields[0] == "120000" {
+		return nil, fmt.Errorf("%s: symbolic links are not followed", name)
 	}
 
 	return g.run(ctx, "cat-file", "blob", ref+":"+name)

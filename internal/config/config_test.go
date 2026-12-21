@@ -240,7 +240,10 @@ func TestErrors(t *testing.T) {
 		{"section as value", setup{repo: "models: anthropic\n"}, []string{"models: expected a mapping"}},
 		{"duplicate key", setup{repo: "max_total_usd: 1\nmax_total_usd: 2\n"}, []string{"duplicate key"}},
 		{"not a mapping", setup{repo: "- a\n- b\n"}, []string{"must be a mapping"}},
-		{"several documents", setup{repo: "max_total_usd: 1\n---\nmax_total_usd: 2\n"}, []string{".nyw.yaml"}},
+		{"several documents", setup{repo: "max_total_usd: 1\n---\nmax_total_usd: 2\n"}, []string{".nyw.yaml: only one YAML document is allowed"}},
+		{"model name with a newline", setup{repo: "pricing:\n  \"a\\nmax_total_usd\": {input: 1}\n"}, []string{"must contain printable characters only"}},
+		{"model name too long", setup{repo: "pricing:\n  " + strings.Repeat("m", MaxMapKeyLength+1) + ": {input: 1}\n"}, []string{"must have 1 to 100 characters"}},
+		{"missing --config in CI", setup{flags: []string{"--ci", "--config", "typo.yaml"}, git: fakeGit{"main": {}}}, []string{"--config"}},
 		{"alias", setup{repo: "pricing:\n  a: &p {input: 1}\n  b: *p\n"}, []string{"anchors and aliases are not allowed"}},
 		{"too large", setup{repo: "# " + strings.Repeat("x", MaxFileSize) + "\n"}, []string{"larger than"}},
 		{"base in repository", setup{repo: "base: develop\n"}, []string{"base: set it with a flag"}},
@@ -490,4 +493,82 @@ func TestCIMode(t *testing.T) {
 			t.Errorf("ci = %v, max_total_usd = %v; want false, 99", cfg.CI, cfg.MaxTotalUSD)
 		}
 	})
+}
+
+func TestEmptyFiles(t *testing.T) {
+	t.Parallel()
+
+	for _, content := range []string{"\n", "# nothing yet\n", "---\n# still nothing\n", "~\n"} {
+		cfg, err := setup{repo: content, user: content}.load(t)
+		if err != nil || cfg.MaxTotalUSD != 1 {
+			t.Errorf("%q: %v, want the defaults", content, err)
+		}
+	}
+}
+
+// TestPrecedenceOtherKeys checks keys that some sources cannot set.
+func TestPrecedenceOtherKeys(t *testing.T) {
+	t.Parallel()
+
+	base := []struct {
+		s      setup
+		want   string
+		source Source
+	}{
+		{setup{}, "main", SourceDefault},
+		{setup{user: "base: u\n"}, "u", SourceUser},
+		{setup{user: "base: u\n", env: []string{"NYW_BASE=e"}}, "e", SourceEnv},
+		{setup{user: "base: u\n", flags: []string{"--base", "f"}}, "f", SourceFlag},
+		{setup{env: []string{"NYW_BASE=e"}, flags: []string{"--base", "f"}}, "f", SourceFlag},
+	}
+
+	for _, tt := range base {
+		cfg := mustLoad(t, tt.s)
+		if cfg.Base != tt.want || originOf(t, cfg, "base").Source != tt.source {
+			t.Errorf("base = %q from %v, want %q from %v", cfg.Base, originOf(t, cfg, "base").Source, tt.want, tt.source)
+		}
+	}
+
+	// pricing merges key by key: the repository overrides input only.
+	cfg := mustLoad(t, setup{
+		user:  "pricing:\n  m: {input: 1, output: 2, cache_read: 3}\n",
+		repo:  "extends:\n  - path: p.yaml\npricing:\n  m: {input: 7}\n",
+		files: map[string]string{"p.yaml": "pricing:\n  m: {output: 5}\n"},
+	})
+
+	if p := cfg.Pricing["m"]; *p.Input != 7 || *p.Output != 5 || *p.CacheRead != 3 {
+		t.Errorf("pricing = %v %v %v, want 7 5 3", *p.Input, *p.Output, *p.CacheRead)
+	}
+}
+
+func TestCIAbsoluteExtends(t *testing.T) {
+	t.Parallel()
+
+	shared := filepath.Join(t.TempDir(), "policy.yaml")
+	write(t, shared, "max_diff_lines: 42\n")
+
+	cfg := mustLoad(t, setup{
+		flags: []string{"--ci"},
+		git:   fakeGit{"main": {".nyw.yaml": "extends:\n  - path: " + shared + "\n"}},
+	})
+
+	if cfg.MaxDiffLines != 42 || originOf(t, cfg, "max_diff_lines").String() != shared+":1" {
+		t.Errorf("max_diff_lines = %d from %v, want 42 from the absolute file", cfg.MaxDiffLines, originOf(t, cfg, "max_diff_lines"))
+	}
+}
+
+func TestSymlinkRefused(t *testing.T) {
+	t.Parallel()
+
+	root := t.TempDir()
+	write(t, filepath.Join(root, "real.yaml"), "max_total_usd: 3\n")
+
+	if err := os.Symlink("real.yaml", filepath.Join(root, DefaultConfigPath)); err != nil {
+		t.Skip("symbolic links not supported:", err)
+	}
+
+	_, err := Load(context.Background(), Inputs{Root: root})
+	if err == nil || !strings.Contains(err.Error(), "symbolic links are not followed") {
+		t.Errorf("error = %v, want the symbolic link refused", err)
+	}
 }

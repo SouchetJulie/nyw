@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
 
 	"go.yaml.in/yaml/v4"
 )
@@ -42,18 +44,18 @@ func decodeFile(data []byte, label string, source Source, extends bool) (file, e
 		return file{}, fmt.Errorf("%s: larger than %d bytes", label, MaxFileSize)
 	}
 
-	if len(bytes.TrimSpace(data)) == 0 {
-		return file{}, nil
+	doc, err := loadDocument(data)
+	if err != nil {
+		return file{}, fmt.Errorf("%s: %w", label, err)
 	}
 
-	var doc yaml.Node
-	if err := yaml.Load(data, &doc); err != nil {
-		return file{}, fmt.Errorf("%s: %w", label, err)
+	if doc == nil {
+		return file{}, nil // empty, or only comments
 	}
 
 	d := decoder{label: label, source: source}
 
-	root := &doc
+	root := doc
 	if root.Kind == yaml.DocumentNode && len(root.Content) == 1 {
 		root = root.Content[0]
 	}
@@ -88,6 +90,28 @@ func decodeFile(data []byte, label string, source Source, extends bool) (file, e
 	f.entries = d.entries
 
 	return f, errors.Join(d.errs...)
+}
+
+// loadDocument reads the only YAML document of data, or nil if there is none.
+func loadDocument(data []byte) (*yaml.Node, error) {
+	loader, err := yaml.NewLoader(bytes.NewReader(data))
+	if err != nil {
+		return nil, fmt.Errorf("yaml: %w", err)
+	}
+
+	var doc yaml.Node
+	if err := loader.Load(&doc); errors.Is(err, io.EOF) {
+		return nil, nil
+	} else if err != nil {
+		return nil, fmt.Errorf("yaml: %w", err)
+	}
+
+	var extra yaml.Node
+	if err := loader.Load(&extra); !errors.Is(err, io.EOF) {
+		return nil, errors.New("only one YAML document is allowed")
+	}
+
+	return &doc, nil
 }
 
 type decoder struct {
@@ -146,6 +170,14 @@ func (d *decoder) mapping(n *yaml.Node, path []string, special func(string, *yam
 		}
 
 		seen[key] = true
+
+		if wildcard(full) {
+			if err := mapKey(key); err != nil {
+				d.fail(keyNode, "%s: %v", name, err)
+
+				continue
+			}
+		}
 
 		if special != nil && special(key, value) {
 			continue
@@ -329,6 +361,35 @@ func (d *decoder) extendRef(n *yaml.Node) (extendRef, error) {
 	}
 
 	return ref, nil
+}
+
+// MaxMapKeyLength bounds a free key such as a model name in pricing.
+const MaxMapKeyLength = 100
+
+// wildcard tells whether the last element of path is a free map key.
+func wildcard(path []string) bool {
+	for _, s := range settings {
+		if len(path) <= len(s.path) && s.path[len(path)-1] == "*" && matches(s.path[:len(path)], path) {
+			return true
+		}
+	}
+
+	return false
+}
+
+// mapKey checks a free key, which config show prints on one line.
+func mapKey(key string) error {
+	if key == "" || len(key) > MaxMapKeyLength {
+		return fmt.Errorf("must have 1 to %d characters", MaxMapKeyLength)
+	}
+
+	for _, r := range key {
+		if !unicode.IsPrint(r) {
+			return errors.New("must contain printable characters only")
+		}
+	}
+
+	return nil
 }
 
 func isSHA256(s string) bool {

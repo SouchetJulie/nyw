@@ -33,7 +33,7 @@ From strongest to weakest (decision 23 adds extended files to decision 18):
 
 - An unknown or invalid key is an error, never ignored, in a file and among `NYW_*` variables alike. All errors are reported at once, with file and line.
 - **API keys are read from the environment only** (`ANTHROPIC_API_KEY`). A file key that looks like a secret (`api_key`, `token`, `password`…) or a value that looks like a key (`sk-…`, `ghp_…`) is an error, and its value is never repeated in the message.
-- Files are at most 64 KiB, hold one YAML document, and may not use anchors or aliases.
+- Files are at most 64 KiB, hold at most one YAML document (an empty file or one with only comments is fine), and may not use anchors or aliases. A repository file that is a symbolic link is refused, locally and in CI alike. Model names in `pricing` are at most 100 printable characters.
 - `base` comes from `--base`, `NYW_BASE` or the user settings, never from the repository: in CI, the repository file is read from the base itself.
 - **Not configurable**: control by the orchestrator, evidence checks, and the rule that `nyw` never pushes or merges.
 
@@ -42,7 +42,8 @@ From strongest to weakest (decision 23 adds extended files to decision 18):
 **In CI, the configuration is read from the base branch, never from the PR**: otherwise a malicious PR could raise the budget or hide files from the review. CI mode is on when `CI` is true (set by GitHub Actions, GitLab CI and most others) or with `--ci`, which also reproduces CI behaviour locally.
 
 - `.nyw.yaml` and the files it extends by relative path are read with git from `--base` (e.g. `origin/main`). The checkout must include it (`fetch-depth: 0`).
-- No `.nyw.yaml` on the base: defaults apply. The working tree is never used as a fallback.
+- No `.nyw.yaml` on the base: defaults apply. The working tree is never used as a fallback. A file given with `--config` must exist.
+- **Limit**: flags and `NYW_*` variables are stronger than the base branch. On GitHub's `pull_request` event, the workflow file itself comes from the PR, so a PR from the same repository can change them (forks get no secrets). Protecting the workflow is the job of the GitHub Action (M5) and of branch protection, not of `nyw`.
 
 ### Extending a shared policy
 

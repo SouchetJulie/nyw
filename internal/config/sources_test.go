@@ -38,6 +38,12 @@ func gitRepo(t *testing.T) string {
 	run("init", "-q", "-b", "main")
 	write(t, filepath.Join(dir, ".nyw.yaml"), "max_total_usd: 2\n")
 	write(t, filepath.Join(dir, "sub", "policy.yaml"), "max_diff_lines: 3\n")
+	write(t, filepath.Join(dir, "révisé.yaml"), "max_diff_lines: 4\n")
+
+	if err := os.Symlink("révisé.yaml", filepath.Join(dir, "link.yaml")); err != nil {
+		t.Skip("symbolic links not supported:", err)
+	}
+
 	run("add", ".")
 	run("commit", "-q", "--no-gpg-sign", "-m", "base")
 	// The working tree changes after the commit, as a change under review would.
@@ -59,6 +65,14 @@ func TestExecGit(t *testing.T) {
 
 	if got, err := g.ReadFile(ctx, "main", "sub/policy.yaml"); err != nil || string(got) != "max_diff_lines: 3\n" {
 		t.Errorf("ReadFile(sub/policy.yaml) = %q, %v", got, err)
+	}
+
+	if got, err := g.ReadFile(ctx, "main", "révisé.yaml"); err != nil || string(got) != "max_diff_lines: 4\n" {
+		t.Errorf("ReadFile(révisé.yaml) = %q, %v; want the file despite its accents", got, err)
+	}
+
+	if _, err := g.ReadFile(ctx, "main", "link.yaml"); err == nil || !strings.Contains(err.Error(), "symbolic links") {
+		t.Errorf("symbolic link: error = %v, want it refused", err)
 	}
 
 	if _, err := g.ReadFile(ctx, "main", "missing.yaml"); !errors.Is(err, ErrNotExist) {

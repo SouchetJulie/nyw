@@ -164,7 +164,7 @@ func (r reader) repository(ctx context.Context) (repo, extended []entry, err err
 
 	data, label, err := r.read(ctx, name)
 	if errors.Is(err, fs.ErrNotExist) || errors.Is(err, ErrNotExist) {
-		if explicit && !r.ci {
+		if explicit { // a typo must not silently drop the configuration
 			return nil, nil, fmt.Errorf("--config: %w", err)
 		}
 
@@ -234,7 +234,7 @@ func (r reader) read(ctx context.Context, name string) (data []byte, label strin
 	}
 
 	if !r.ci {
-		data, err = readDisk(filepath.Join(r.in.Root, filepath.FromSlash(rel)))
+		data, err = readRepoFile(filepath.Join(r.in.Root, filepath.FromSlash(rel)))
 
 		return data, rel, err
 	}
@@ -263,6 +263,21 @@ func repoPath(p string) (string, bool) {
 	}
 
 	return clean, true
+}
+
+// readRepoFile reads a repository file without following a symbolic link,
+// as in CI where git hands out the link itself.
+func readRepoFile(name string) ([]byte, error) {
+	info, err := os.Lstat(name)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", name, err)
+	}
+
+	if info.Mode()&fs.ModeSymlink != 0 {
+		return nil, fmt.Errorf("%s: symbolic links are not followed", name)
+	}
+
+	return readDisk(name)
 }
 
 // readDisk reads at most MaxFileSize+1 bytes, so that decodeFile can refuse
