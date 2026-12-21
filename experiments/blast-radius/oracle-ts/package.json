@@ -1,0 +1,10 @@
+{
+  "name": "nyw-blast-radius-oracle-ts",
+  "private": true,
+  "description": "TypeScript oracle of the nyw blast-radius test",
+  "license": "Apache-2.0",
+  "type": "commonjs",
+  "dependencies": {
+    "typescript": "5.9.3"
+  }
+}

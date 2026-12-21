@@ -65,7 +65,7 @@ This project combines both: **the AR protocol, executed by a deterministic orche
 
 Context beyond the diff (callers, dependents, related config) is a core feature, not an add-on. It is built in two deterministic steps, without any LLM call ([ADR 14](adr/0014-deterministic-blast-radius.md)):
 
-1. **Candidates**: extract the changed symbols with a pure-Go parser, find their usages by name (1 hop), then add files that historically change together with the modified ones (git history). Co-change is a supporting signal: useful, but noisy on its own.
+1. **Candidates**: extract the changed symbols with a pure-Go parser (`gositter`, [decision 22](../DECISIONS.md)), find their usages by name (1 hop, ignoring comments and strings), then add files that historically change together with the modified ones (git history). Co-change is a supporting signal: useful, but noisy on its own.
 2. **Selection**: rank the candidates and keep a few short excerpts under a dedicated token cap. Each excerpt carries its origin (`call`, `same_class`, `history`).
 
 R then does the triage as part of its normal review: there is no extra LLM call. The selection is never exhaustive, and the report must say so. If the git history is too shallow (typical in CI), the co-change signal is skipped and the report mentions it.

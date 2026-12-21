@@ -1,0 +1,155 @@
+# 2026-12-21T10:24:13Z, go version go1.27.5 linux/amd64
+binary br-grep: 4880155 bytes
+binary br-gotreesitter: 15698047 bytes
+binary br-bonsai: 16441752 bytes
+binary br-gositter: 9745131 bytes
+repo gin (go): fb80bbd
+parse gotreesitter go nyw-bench/gin: 99 files, 0.7 MB, 1 with syntax errors, 0 failed, total 205 ms, slowest 39 ms
+parse bonsai go nyw-bench/gin: 99 files, 0.7 MB, 1 with syntax errors, 0 failed, total 211 ms, slowest 47 ms
+parse gositter go nyw-bench/gin: 99 files, 0.7 MB, 1 with syntax errors, 0 failed, total 118 ms, slowest 26 ms
+diff grep go nyw-bench/gin: 20 commits, 89 files, 318 symbols, 4134 grep hits, 4134 kept, 0 parse errors, analyze 42 ms, grep 2118 ms
+diff gotreesitter go nyw-bench/gin: 20 commits, 89 files, 292 symbols, 4242 grep hits, 3582 kept, 1 parse errors, analyze 933 ms, grep 1904 ms
+diff bonsai go nyw-bench/gin: 20 commits, 89 files, 292 symbols, 4242 grep hits, 3582 kept, 1 parse errors, analyze 1006 ms, grep 1911 ms
+diff gositter go nyw-bench/gin: 20 commits, 89 files, 292 symbols, 4242 grep hits, 3582 kept, 1 parse errors, analyze 547 ms, grep 1878 ms
+repo caddy (go): 5e8b49ad
+parse gotreesitter go nyw-bench/caddy: 429 files, 4.3 MB, 0 with syntax errors, 0 failed, total 808 ms, slowest 19 ms
+parse bonsai go nyw-bench/caddy: 429 files, 4.3 MB, 0 with syntax errors, 0 failed, total 918 ms, slowest 22 ms
+parse gositter go nyw-bench/caddy: 429 files, 4.3 MB, 0 with syntax errors, 0 failed, total 505 ms, slowest 11 ms
+diff grep go nyw-bench/caddy: 20 commits, 48 files, 134 symbols, 6108 grep hits, 6108 kept, 0 parse errors, analyze 125 ms, grep 2888 ms
+diff gotreesitter go nyw-bench/caddy: 20 commits, 48 files, 115 symbols, 4728 grep hits, 3957 kept, 0 parse errors, analyze 2318 ms, grep 2461 ms
+diff bonsai go nyw-bench/caddy: 20 commits, 48 files, 115 symbols, 4728 grep hits, 3957 kept, 0 parse errors, analyze 2613 ms, grep 2455 ms
+diff gositter go nyw-bench/caddy: 20 commits, 48 files, 115 symbols, 4728 grep hits, 3957 kept, 0 parse errors, analyze 1404 ms, grep 2479 ms
+repo terraform (go): ff79b3b490
+parse gotreesitter go nyw-bench/terraform: 2095 files, 22.2 MB, 1 with syntax errors, 0 failed, total 4222 ms, slowest 76 ms
+parse bonsai go nyw-bench/terraform: 2095 files, 22.2 MB, 1 with syntax errors, 0 failed, total 4734 ms, slowest 100 ms
+parse gositter go nyw-bench/terraform: 2095 files, 22.2 MB, 1 with syntax errors, 0 failed, total 2761 ms, slowest 66 ms
+diff grep go nyw-bench/terraform: 20 commits, 98 files, 203 symbols, 60579 grep hits, 60579 kept, 0 parse errors, analyze 1027 ms, grep 19302 ms
+diff gotreesitter go nyw-bench/terraform: 20 commits, 98 files, 195 symbols, 59295 grep hits, 55671 kept, 3 parse errors, analyze 22971 ms, grep 18209 ms
+diff bonsai go nyw-bench/terraform: 20 commits, 98 files, 195 symbols, 59295 grep hits, 55671 kept, 3 parse errors, analyze 25823 ms, grep 18093 ms
+diff gositter go nyw-bench/terraform: 20 commits, 98 files, 195 symbols, 59295 grep hits, 55671 kept, 3 parse errors, analyze 13663 ms, grep 18055 ms
+repo requests (python): 76dfda3d
+parse gotreesitter python nyw-bench/requests: 37 files, 0.4 MB, 0 with syntax errors, 0 failed, total 96 ms, slowest 23 ms
+parse bonsai python nyw-bench/requests: 37 files, 0.4 MB, 0 with syntax errors, 0 failed, total 98 ms, slowest 33 ms
+parse gositter python nyw-bench/requests: 37 files, 0.4 MB, 0 with syntax errors, 0 failed, total 44 ms, slowest 13 ms
+diff grep python nyw-bench/requests: 20 commits, 58 files, 268 symbols, 4231 grep hits, 4231 kept, 0 parse errors, analyze 54 ms, grep 1393 ms
+diff gotreesitter python nyw-bench/requests: 20 commits, 58 files, 261 symbols, 4226 grep hits, 2904 kept, 0 parse errors, analyze 635 ms, grep 1384 ms
+diff bonsai python nyw-bench/requests: 20 commits, 58 files, 337 symbols, 7415 grep hits, 5188 kept, 0 parse errors, analyze 746 ms, grep 1809 ms
+diff gositter python nyw-bench/requests: 20 commits, 58 files, 337 symbols, 7415 grep hits, 5188 kept, 0 parse errors, analyze 380 ms, grep 1837 ms
+repo scikit-learn (python): 3426b1c6a9
+parse gotreesitter python nyw-bench/scikit-learn: 1045 files, 16.3 MB, 0 with syntax errors, 0 failed, total 2587 ms, slowest 30 ms
+parse bonsai python nyw-bench/scikit-learn: 1045 files, 16.3 MB, 0 with syntax errors, 0 failed, total 2971 ms, slowest 41 ms
+parse gositter python nyw-bench/scikit-learn: 1045 files, 16.3 MB, 0 with syntax errors, 0 failed, total 1521 ms, slowest 24 ms
+diff grep python nyw-bench/scikit-learn: 20 commits, 36 files, 111 symbols, 11202 grep hits, 11202 kept, 0 parse errors, analyze 393 ms, grep 5441 ms
+diff gotreesitter python nyw-bench/scikit-learn: 20 commits, 36 files, 76 symbols, 11100 grep hits, 7567 kept, 0 parse errors, analyze 4133 ms, grep 3751 ms
+diff bonsai python nyw-bench/scikit-learn: 20 commits, 36 files, 88 symbols, 11171 grep hits, 7632 kept, 0 parse errors, analyze 4844 ms, grep 4307 ms
+diff gositter python nyw-bench/scikit-learn: 20 commits, 36 files, 88 symbols, 11171 grep hits, 7632 kept, 0 parse errors, analyze 2479 ms, grep 4406 ms
+repo django (python): 75c356457b
+parse gotreesitter python nyw-bench/django: 2943 files, 19.7 MB, 0 with syntax errors, 0 failed, total 3530 ms, slowest 76 ms
+parse bonsai python nyw-bench/django: 2943 files, 19.7 MB, 0 with syntax errors, 0 failed, total 4044 ms, slowest 94 ms
+parse gositter python nyw-bench/django: 2943 files, 19.7 MB, 0 with syntax errors, 0 failed, total 2069 ms, slowest 42 ms
+diff grep python nyw-bench/django: 20 commits, 39 files, 59 symbols, 5693 grep hits, 5693 kept, 0 parse errors, analyze 569 ms, grep 7143 ms
+diff gotreesitter python nyw-bench/django: 20 commits, 39 files, 71 symbols, 5054 grep hits, 3457 kept, 0 parse errors, analyze 5156 ms, grep 8346 ms
+diff bonsai python nyw-bench/django: 20 commits, 39 files, 78 symbols, 5341 grep hits, 3676 kept, 0 parse errors, analyze 6743 ms, grep 9772 ms
+diff gositter python nyw-bench/django: 20 commits, 39 files, 78 symbols, 5341 grep hits, 3676 kept, 0 parse errors, analyze 3102 ms, grep 9556 ms
+repo darkreader (typescript): e08b147b
+parse gotreesitter typescript nyw-bench/darkreader: 158 files, 1.0 MB, 0 with syntax errors, 0 failed, total 252 ms, slowest 34 ms
+parse bonsai typescript nyw-bench/darkreader: 158 files, 1.0 MB, 0 with syntax errors, 0 failed, total 251 ms, slowest 15 ms
+parse gositter typescript nyw-bench/darkreader: 158 files, 1.0 MB, 0 with syntax errors, 0 failed, total 125 ms, slowest 5 ms
+diff grep typescript nyw-bench/darkreader: 20 commits, 35 files, 60 symbols, 1762 grep hits, 1762 kept, 0 parse errors, analyze 145 ms, grep 621 ms
+diff gotreesitter typescript nyw-bench/darkreader: 20 commits, 35 files, 60 symbols, 1073 grep hits, 962 kept, 0 parse errors, analyze 685 ms, grep 626 ms
+diff bonsai typescript nyw-bench/darkreader: 20 commits, 35 files, 60 symbols, 1073 grep hits, 962 kept, 0 parse errors, analyze 777 ms, grep 624 ms
+diff gositter typescript nyw-bench/darkreader: 20 commits, 35 files, 60 symbols, 1073 grep hits, 962 kept, 0 parse errors, analyze 402 ms, grep 618 ms
+repo vue (typescript): f6d7e14af
+parse gotreesitter typescript nyw-bench/vue: 488 files, 4.8 MB, 0 with syntax errors, 0 failed, total 1045 ms, slowest 40 ms
+parse bonsai typescript nyw-bench/vue: 488 files, 4.8 MB, 2 with syntax errors, 0 failed, total 1155 ms, slowest 65 ms
+parse gositter typescript nyw-bench/vue: 488 files, 4.8 MB, 2 with syntax errors, 0 failed, total 580 ms, slowest 24 ms
+diff grep typescript nyw-bench/vue: 20 commits, 43 files, 58 symbols, 2540 grep hits, 2540 kept, 0 parse errors, analyze 463 ms, grep 1376 ms
+diff gotreesitter typescript nyw-bench/vue: 20 commits, 43 files, 45 symbols, 23844 grep hits, 18057 kept, 0 parse errors, analyze 6080 ms, grep 1092 ms
+diff bonsai typescript nyw-bench/vue: 20 commits, 43 files, 45 symbols, 23844 grep hits, 18057 kept, 12 parse errors, analyze 6903 ms, grep 1134 ms
+diff gositter typescript nyw-bench/vue: 20 commits, 43 files, 45 symbols, 23844 grep hits, 18057 kept, 12 parse errors, analyze 3535 ms, grep 1117 ms
+repo material-ui (typescript): 23c3ded7d0
+parse gotreesitter typescript nyw-bench/material-ui: 2814 files, 3.6 MB, 29 with syntax errors, 0 failed, total 920 ms, slowest 62 ms
+parse bonsai typescript nyw-bench/material-ui: 2814 files, 3.6 MB, 29 with syntax errors, 0 failed, total 837 ms, slowest 96 ms
+parse gositter typescript nyw-bench/material-ui: 2814 files, 3.6 MB, 29 with syntax errors, 0 failed, total 438 ms, slowest 32 ms
+diff grep typescript nyw-bench/material-ui: 20 commits, 70 files, 66 symbols, 791 grep hits, 791 kept, 0 parse errors, analyze 58 ms, grep 8176 ms
+diff gotreesitter typescript nyw-bench/material-ui: 20 commits, 70 files, 55 symbols, 649 grep hits, 611 kept, 2 parse errors, analyze 303 ms, grep 6444 ms
+diff bonsai typescript nyw-bench/material-ui: 20 commits, 70 files, 55 symbols, 649 grep hits, 611 kept, 2 parse errors, analyze 299 ms, grep 6467 ms
+diff gositter typescript nyw-bench/material-ui: 20 commits, 70 files, 55 symbols, 649 grep hits, 611 kept, 2 parse errors, analyze 138 ms, grep 6306 ms
+repo axios (javascript): ff6f6289
+parse gotreesitter javascript nyw-bench/axios: 259 files, 1.6 MB, 0 with syntax errors, 0 failed, total 366 ms, slowest 58 ms
+parse bonsai javascript nyw-bench/axios: 259 files, 1.6 MB, 0 with syntax errors, 0 failed, total 400 ms, slowest 69 ms
+parse gositter javascript nyw-bench/axios: 259 files, 1.6 MB, 0 with syntax errors, 0 failed, total 211 ms, slowest 36 ms
+diff grep javascript nyw-bench/axios: 20 commits, 65 files, 146 symbols, 4772 grep hits, 4772 kept, 0 parse errors, analyze 190 ms, grep 1792 ms
+diff gotreesitter javascript nyw-bench/axios: 20 commits, 65 files, 151 symbols, 14128 grep hits, 10402 kept, 0 parse errors, analyze 2644 ms, grep 1930 ms
+diff bonsai javascript nyw-bench/axios: 20 commits, 65 files, 151 symbols, 14128 grep hits, 10402 kept, 0 parse errors, analyze 2918 ms, grep 1877 ms
+diff gositter javascript nyw-bench/axios: 20 commits, 65 files, 151 symbols, 14128 grep hits, 10402 kept, 0 parse errors, analyze 1533 ms, grep 1888 ms
+repo babel (javascript): 3b0ad9e9b7
+parse gotreesitter javascript nyw-bench/babel: 17746 files, 16.7 MB, 4349 with syntax errors, 0 failed, total 4732 ms, slowest 1355 ms
+parse bonsai javascript nyw-bench/babel: 17746 files, 16.7 MB, 4358 with syntax errors, 0 failed, total 5009 ms, slowest 1772 ms
+parse gositter javascript nyw-bench/babel: 17746 files, 16.7 MB, 4358 with syntax errors, 0 failed, total 2628 ms, slowest 725 ms
+diff grep javascript nyw-bench/babel: 20 commits, 135 files, 101 symbols, 10586 grep hits, 10586 kept, 0 parse errors, analyze 240 ms, grep 54042 ms
+diff gotreesitter javascript nyw-bench/babel: 20 commits, 135 files, 358 symbols, 72267 grep hits, 51376 kept, 3035 parse errors, analyze 25699 ms, grep 191498 ms
+diff bonsai javascript nyw-bench/babel: 20 commits, 135 files, 358 symbols, 72267 grep hits, 51376 kept, 3039 parse errors, analyze 24151 ms, grep 169799 ms
+diff gositter javascript nyw-bench/babel: 20 commits, 135 files, 358 symbols, 72267 grep hits, 51376 kept, 3039 parse errors, analyze 13920 ms, grep 166119 ms
+repo gson (java): e44a74aa
+parse gotreesitter java nyw-bench/gson: 271 files, 2.1 MB, 0 with syntax errors, 0 failed, total 358 ms, slowest 23 ms
+parse bonsai java nyw-bench/gson: 271 files, 2.1 MB, 0 with syntax errors, 0 failed, total 405 ms, slowest 34 ms
+parse gositter java nyw-bench/gson: 271 files, 2.1 MB, 0 with syntax errors, 0 failed, total 212 ms, slowest 13 ms
+diff grep java nyw-bench/gson: 20 commits, 97 files, 200 symbols, 18219 grep hits, 18219 kept, 0 parse errors, analyze 1011 ms, grep 3181 ms
+diff gotreesitter java nyw-bench/gson: 20 commits, 97 files, 201 symbols, 21183 grep hits, 16025 kept, 0 parse errors, analyze 3759 ms, grep 3146 ms
+diff bonsai java nyw-bench/gson: 20 commits, 97 files, 201 symbols, 21183 grep hits, 16025 kept, 0 parse errors, analyze 4214 ms, grep 3099 ms
+diff gositter java nyw-bench/gson: 20 commits, 97 files, 201 symbols, 21183 grep hits, 16025 kept, 0 parse errors, analyze 2273 ms, grep 3081 ms
+repo lucene (java): fdb37c301a6
+parse gotreesitter java nyw-bench/lucene: 6134 files, 52.9 MB, 1 with syntax errors, 0 failed, total 8443 ms, slowest 648 ms
+parse bonsai java nyw-bench/lucene: 6134 files, 52.9 MB, 1 with syntax errors, 0 failed, total 9114 ms, slowest 569 ms
+parse gositter java nyw-bench/lucene: 6134 files, 52.9 MB, 1 with syntax errors, 0 failed, total 5280 ms, slowest 330 ms
+diff grep java nyw-bench/lucene: 20 commits, 134 files, 509 symbols, 251198 grep hits, 251198 kept, 0 parse errors, analyze 18412 ms, grep 132829 ms
+diff gotreesitter java nyw-bench/lucene: 20 commits, 134 files, 672 symbols, 367759 grep hits, 275916 kept, 8 parse errors, analyze 78349 ms, grep 179842 ms
+diff bonsai java nyw-bench/lucene: 20 commits, 134 files, 672 symbols, 367759 grep hits, 275916 kept, 8 parse errors, analyze 84034 ms, grep 178498 ms
+diff gositter java nyw-bench/lucene: 20 commits, 134 files, 672 symbols, 367759 grep hits, 275916 kept, 8 parse errors, analyze 49654 ms, grep 188469 ms
+repo bat (rust): 486090bd
+parse gotreesitter rust nyw-bench/bat: 68 files, 0.8 MB, 2 with syntax errors, 0 failed, total 532 ms, slowest 354 ms
+parse bonsai rust nyw-bench/bat: 68 files, 0.8 MB, 2 with syntax errors, 0 failed, total 247 ms, slowest 76 ms
+parse gositter rust nyw-bench/bat: 68 files, 0.8 MB, 2 with syntax errors, 0 failed, total 215 ms, slowest 131 ms
+diff grep rust nyw-bench/bat: 20 commits, 32 files, 102 symbols, 1095 grep hits, 1095 kept, 0 parse errors, analyze 177 ms, grep 861 ms
+diff gotreesitter rust nyw-bench/bat: 20 commits, 32 files, 75 symbols, 1042 grep hits, 721 kept, 0 parse errors, analyze 855 ms, grep 646 ms
+diff bonsai rust nyw-bench/bat: 20 commits, 32 files, 75 symbols, 1042 grep hits, 721 kept, 0 parse errors, analyze 904 ms, grep 639 ms
+diff gositter rust nyw-bench/bat: 20 commits, 32 files, 75 symbols, 1042 grep hits, 721 kept, 0 parse errors, analyze 465 ms, grep 640 ms
+repo tokio (rust): 5fb19a83
+parse gotreesitter rust nyw-bench/tokio: 824 files, 6.3 MB, 0 with syntax errors, 0 failed, total 1372 ms, slowest 35 ms
+parse bonsai rust nyw-bench/tokio: 824 files, 6.3 MB, 0 with syntax errors, 0 failed, total 1287 ms, slowest 35 ms
+parse gositter rust nyw-bench/tokio: 824 files, 6.3 MB, 0 with syntax errors, 0 failed, total 726 ms, slowest 22 ms
+diff grep rust nyw-bench/tokio: 20 commits, 50 files, 171 symbols, 30279 grep hits, 30279 kept, 0 parse errors, analyze 1821 ms, grep 5564 ms
+diff gotreesitter rust nyw-bench/tokio: 20 commits, 50 files, 133 symbols, 27926 grep hits, 20113 kept, 0 parse errors, analyze 7913 ms, grep 4339 ms
+diff bonsai rust nyw-bench/tokio: 20 commits, 50 files, 133 symbols, 27926 grep hits, 20113 kept, 0 parse errors, analyze 7470 ms, grep 4309 ms
+diff gositter rust nyw-bench/tokio: 20 commits, 50 files, 133 symbols, 27926 grep hits, 20113 kept, 0 parse errors, analyze 4476 ms, grep 4362 ms
+repo ruff (rust): 13beffa1b0
+parse gotreesitter rust nyw-bench/ruff: 2065 files, 31.1 MB, 3 with syntax errors, 0 failed, total 4811 ms, slowest 77 ms
+parse bonsai rust nyw-bench/ruff: 2065 files, 31.1 MB, 3 with syntax errors, 0 failed, total 5087 ms, slowest 95 ms
+parse gositter rust nyw-bench/ruff: 2065 files, 31.1 MB, 3 with syntax errors, 0 failed, total 2683 ms, slowest 46 ms
+diff grep rust nyw-bench/ruff: 20 commits, 69 files, 416 symbols, 176146 grep hits, 176146 kept, 0 parse errors, analyze 13413 ms, grep 47743 ms
+diff gotreesitter rust nyw-bench/ruff: 20 commits, 69 files, 365 symbols, 142420 grep hits, 114116 kept, 24 parse errors, analyze 38532 ms, grep 39861 ms
+diff bonsai rust nyw-bench/ruff: 20 commits, 69 files, 365 symbols, 142420 grep hits, 114116 kept, 24 parse errors, analyze 40421 ms, grep 39966 ms
+diff gositter rust nyw-bench/ruff: 20 commits, 69 files, 365 symbols, 142420 grep hits, 114116 kept, 24 parse errors, analyze 21655 ms, grep 39772 ms
+| Repository | Tool | Symbols | Right | Extra | Missed | Precision | Recall |
+|---|---|---|---|---|---|---|---|
+| axios | grep | 103 | 626 | 2598 | 54 | 0.19 | 0.92 |
+| axios | gotreesitter | 150 | 1066 | 9329 | 6 | 0.10 | 0.99 |
+| axios | bonsai | 150 | 1066 | 9329 | 6 | 0.10 | 0.99 |
+| axios | gositter | 150 | 1066 | 9329 | 6 | 0.10 | 0.99 |
+| caddy | grep | 114 | 884 | 3844 | 1 | 0.19 | 1.00 |
+| caddy | gotreesitter | 115 | 884 | 3073 | 1 | 0.22 | 1.00 |
+| caddy | bonsai | 115 | 884 | 3073 | 1 | 0.22 | 1.00 |
+| caddy | gositter | 115 | 884 | 3073 | 1 | 0.22 | 1.00 |
+| darkreader | grep | 49 | 168 | 790 | 4 | 0.18 | 0.98 |
+| darkreader | gotreesitter | 60 | 195 | 767 | 0 | 0.20 | 1.00 |
+| darkreader | bonsai | 60 | 195 | 767 | 0 | 0.20 | 1.00 |
+| darkreader | gositter | 60 | 195 | 767 | 0 | 0.20 | 1.00 |
+| gin | grep | 273 | 1293 | 2140 | 2 | 0.38 | 1.00 |
+| gin | gotreesitter | 280 | 1298 | 1653 | 0 | 0.44 | 1.00 |
+| gin | bonsai | 280 | 1298 | 1653 | 0 | 0.44 | 1.00 |
+| gin | gositter | 280 | 1298 | 1653 | 0 | 0.44 | 1.00 |
+| vue | grep | 26 | 669 | 267 | 1 | 0.71 | 1.00 |
+| vue | gotreesitter | 45 | 719 | 17338 | 0 | 0.04 | 1.00 |
+| vue | bonsai | 45 | 719 | 17338 | 0 | 0.04 | 1.00 |
+| vue | gositter | 45 | 719 | 17338 | 0 | 0.04 | 1.00 |
