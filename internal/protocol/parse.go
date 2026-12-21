@@ -23,6 +23,8 @@ const (
 	MaxEvidenceLines = 50 // lines per citation
 )
 
+var errLineRange = errors.New(`invalid line range, want "42" or "42-44"`)
+
 // ErrMalformedOutput means the reviewer's output is not a JSON array.
 var ErrMalformedOutput = errors.New("reviewer output is not a JSON array of findings")
 
@@ -369,21 +371,27 @@ func lineRange(raw json.RawMessage) (LineRange, bool) {
 		return LineRange{}, false
 	}
 
+	r, err := parseLineRange(s)
+
+	return r, err == nil
+}
+
+// parseLineRange reads "42" or "42-44", with optional spaces around numbers.
+func parseLineRange(s string) (LineRange, error) {
 	startText, endText, isRange := strings.Cut(s, "-")
 
 	start, ok := lineNumber(startText)
-	if !ok {
-		return LineRange{}, false
-	}
-
 	end := start
-	if isRange {
-		if end, ok = lineNumber(endText); !ok {
-			return LineRange{}, false
-		}
+
+	if ok && isRange {
+		end, ok = lineNumber(endText)
 	}
 
-	return LineRange{Start: start, End: end}, end >= start
+	if !ok || end < start {
+		return LineRange{}, fmt.Errorf("%w: %q", errLineRange, s)
+	}
+
+	return LineRange{Start: start, End: end}, nil
 }
 
 func lineNumber(s string) (int, bool) {

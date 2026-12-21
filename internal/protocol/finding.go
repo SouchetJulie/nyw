@@ -131,6 +131,19 @@ func (r LineRange) MarshalText() ([]byte, error) {
 	return []byte(r.String()), nil
 }
 
+// UnmarshalText reads a range written by MarshalText, so that a stored
+// finding can be loaded again.
+func (r *LineRange) UnmarshalText(text []byte) error {
+	parsed, err := parseLineRange(string(text))
+	if err != nil {
+		return err
+	}
+
+	*r = parsed
+
+	return nil
+}
+
 // Evidence cites lines proving a bug.
 type Evidence struct {
 	File  string    `json:"file"`
@@ -182,9 +195,10 @@ type Finding struct {
 	Flags           []Flag    `json:"flags"`
 	PossiblyRelated []string  `json:"possibly_related"`
 	Merged          []Written `json:"merged"`
-	// Fix is the last fix report (fixer protocol, M4), or null.
-	Fix     json.RawMessage `json:"fix"`
-	History []Change        `json:"history"`
+	// Fix is the last fix report (fixer protocol, M4), or nil. A pointer, so
+	// that a stored null is loaded back as nil.
+	Fix     *json.RawMessage `json:"fix"`
+	History []Change         `json:"history"`
 }
 
 func setOf[T comparable](values ...T) map[T]bool {

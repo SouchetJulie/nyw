@@ -689,3 +689,43 @@ func TestLocalPath(t *testing.T) {
 		}
 	}
 }
+
+func TestLineRangeText(t *testing.T) {
+	t.Parallel()
+
+	for _, text := range []string{"42", "42-44", " 7 - 9 "} {
+		var r LineRange
+		if err := r.UnmarshalText([]byte(text)); err != nil {
+			t.Errorf("UnmarshalText(%q): %v", text, err)
+
+			continue
+		}
+
+		var back LineRange
+		if err := back.UnmarshalText([]byte(r.String())); err != nil || back != r {
+			t.Errorf("%q: round trip gave %+v, %v; want %+v", text, back, err, r)
+		}
+	}
+
+	for _, text := range []string{"", "0", "4-2", "1-", "-1", "x", "1-2-3"} {
+		var r LineRange
+		if err := r.UnmarshalText([]byte(text)); err == nil {
+			t.Errorf("UnmarshalText(%q) = %+v, want an error", text, r)
+		}
+	}
+}
+
+func TestFindingRoundTrip(t *testing.T) {
+	t.Parallel()
+
+	found := parse(t, newEnv(newRepo()), validFinding()).Findings[0]
+
+	var loaded Finding
+	if err := json.Unmarshal(mustJSON(t, found), &loaded); err != nil {
+		t.Fatal(err)
+	}
+
+	if !reflect.DeepEqual(loaded, found) {
+		t.Errorf("loaded =\n%+v\nwant\n%+v", loaded, found)
+	}
+}

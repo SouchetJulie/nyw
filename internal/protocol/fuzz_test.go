@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -135,7 +136,17 @@ func checkInvariants(t *testing.T, f Finding) {
 		t.Fatalf("no evidence in the diff: %+v", f)
 	}
 
-	if _, err := json.Marshal(f); err != nil {
+	encoded, err := json.Marshal(f)
+	if err != nil {
 		t.Fatalf("finding does not encode: %v", err)
+	}
+
+	var decoded Finding
+	if err := json.Unmarshal(encoded, &decoded); err != nil {
+		t.Fatalf("finding does not decode: %v\n%s", err, encoded)
+	}
+
+	if !reflect.DeepEqual(decoded, f) {
+		t.Fatalf("finding changed in a JSON round trip:\n%+v\n%+v", f, decoded)
 	}
 }
