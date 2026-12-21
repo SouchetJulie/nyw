@@ -18,6 +18,7 @@ It is a separate Go module, so its dependencies do not reach `nyw`.
 | `oracle-ts/oracle.js` | Exact references with the TypeScript 5 language service |
 | `oracle-py/oracle.py` | References inferred by jedi, for Python |
 | `compare.py` | Precision and recall against the oracles |
+| `summarize.py` | Turns the log of `bench.sh` into `results/summary.md` |
 | `bench.sh` | Builds everything and runs the whole test |
 
 ## Run

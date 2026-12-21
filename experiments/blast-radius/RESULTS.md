@@ -77,6 +77,8 @@ For nyw, recall matters most: a missed usage can hide a bug outside the diff, an
 
 ## Results
 
+All the measures, per repository and tool: [results/summary.md](results/summary.md).
+
 ### Quality against the oracles
 
 | Repository | Tool | Symbols | Symbols missed | Right | Extra | Missed | Precision | Recall | Recall, all symbols |
@@ -106,7 +108,7 @@ For nyw, recall matters most: a missed usage can hide a bug outside the diff, an
 - The parsers find more changed symbols than the regexes (45 against 26 on vue), and so more right usages. On django, the symbols that `git grep` misses hold 72 % of the references.
 - The high precision of `git grep` on vue is not a better result: it misses the methods whose names cause the noise.
 - The few references missed by `gositter` on requests are those of names shorter than 3 characters (`KD`, `ok`, `_D`), which the test does not search on purpose.
-- Depending on the repository, the filter drops 6–32 % of the raw hits of the parsers (`summary.txt`).
+- Depending on the repository, the filter drops 6–32 % of the raw hits of the parsers ([diff test](results/summary.md#diff-test)).
 
 ### Where the noise comes from
 
@@ -240,11 +242,11 @@ Consequences for the implementation:
 ./bench.sh   # ~1 hour; git grep hits are cached in cache/grep
 ```
 
-Raw output (`results/*.jsonl`, 1.3 GB) is not committed; `results/summary.txt` is.
+Raw output (`results/*.jsonl`, 1.3 GB, and the log `results/run.log`) is not committed; its summary [`results/summary.md`](results/summary.md) is.
 
 ## First run (3 repositories)
 
-Run earlier the same day on spf13/cobra (Go), pallets/flask (Python) and colinhacks/zod (TypeScript), 10 commits each, with `git grep`, `gotreesitter` and `transit` v0.13.1, using the tags queries shipped with each library. Totals in `results/run1/summary.txt`.
+Run earlier the same day on spf13/cobra (Go), pallets/flask (Python) and colinhacks/zod (TypeScript), 10 commits each, with `git grep`, `gotreesitter` and `transit` v0.13.1, using the tags queries shipped with each library. Totals in [`results/run1/summary.md`](results/run1/summary.md).
 
 - `transit` failed on three valid zod files (TypeScript variance annotations) and needs Go ≥ 1.27.1 and one module per grammar: dropped.
 - The shipped tags queries missed Go package-level `const`/`var` and TypeScript arrow functions bound to `const`: hence our own rules.

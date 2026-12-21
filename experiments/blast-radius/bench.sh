@@ -2,7 +2,8 @@
 # Wider blast-radius test (issue #1). Builds one binary per tool, then:
 #   1. parses every file of each repository with each runtime;
 #   2. runs the diff test with each tool;
-#   3. runs the oracles (go/types, TypeScript, jedi) on the small and medium repositories.
+#   3. runs the oracles (go/types, TypeScript, jedi) on the small and medium repositories;
+#   4. writes the log to results/run.log and its Markdown summary to results/summary.md.
 # Usage: ./bench.sh   (BENCH = directory of the clones, default ~/projects/nyw-bench;
 #                     PY = Python with jedi, default .venv/bin/python made by fetch.sh)
 set -euo pipefail
@@ -28,7 +29,7 @@ REPOS=(
 )
 
 mkdir -p bin results
-S=results/summary.txt
+S=results/run.log
 : > $S
 
 echo "# $(date -u +%Y-%m-%dT%H:%M:%SZ), $(go version)" >> $S
@@ -62,4 +63,5 @@ for entry in "${REPOS[@]}"; do
 done
 
 python3 -I compare.py results >> $S
-cat $S
+python3 -I summarize.py $S > results/summary.md
+cat results/summary.md
