@@ -1,6 +1,11 @@
 # nyw
 
-> "No, you're wrong — and here is why." Pronounced /njuː/, like "new".
+> "No, You're Wrong (and here is why)."
+> Pronounced /njuː/, like "new".
+>
+> Because I got tired of AI assistants telling me "You're so right!"
+
+## What is nyw?
 
 A cost-bounded, adversarial code review loop driven by a deterministic orchestrator.
 
