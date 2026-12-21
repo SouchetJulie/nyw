@@ -1,4 +1,4 @@
-# nyw 
+# nyw
 
 [![CI](https://github.com/SouchetJulie/nyw/actions/workflows/ci.yml/badge.svg)](https://github.com/SouchetJulie/nyw/actions/workflows/ci.yml)
 
