@@ -16,5 +16,11 @@ After M3, only if measurements justify it: `golang.org/x/tools` call graph for G
 ## Open questions
 
 1. **Blast-radius ranking**: which token cap, and how to push down names with many usages? The parser is chosen (decision 22); in its test, skipping symbols with more than 500 kept hits raised precision from 0.11 to 0.27 for a recall of 0.98 ([results](../experiments/blast-radius/RESULTS.md#where-the-noise-comes-from)).
+2. **Pre-check commands** ([overview](architecture.md#overview)): `nyw` picks no linter; the reviewed repository declares its own lint, typecheck and test commands. To settle in #4, before #9:
+   - Key shape: a `pre_checks` list (name, command, timeout per entry) or fixed `lint` / `typecheck` / `test` keys.
+   - Default: no command when none is configured, without auto-detection, which could run the wrong one.
+   - Mandatory timeout, and working directory (root of the reviewed version).
+   - Security: these commands run code. Decision 18 already reads the configuration from the base branch in CI, so a PR cannot change them; this must be stated for them explicitly.
+   - The "cheap fix" after a failure belongs to the fixer (M4); M1 only stops.
 
 Deferred until measured: large-diff thresholds and splitting (decision 12).
