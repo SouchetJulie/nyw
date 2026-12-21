@@ -1,8 +1,5 @@
 # nyw — decision log
 
-> **nyw** — "No, you're wrong — and here is why."
-> Pronounced /njuː/, like "new".
-
 Short log of decisions so far. Only the major ones get a full ADR, with the same number: [1](docs/adr/0001-deterministic-orchestrator.md), [5](docs/adr/0005-fixer-reports-orchestrator-verifies.md), [8](docs/adr/0008-go-and-python.md), [14](docs/adr/0014-deterministic-blast-radius.md).
 
 | # | Decision | Status | Notes |
