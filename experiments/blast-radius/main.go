@@ -181,6 +181,7 @@ func measure(ctx context.Context, a Analyzer, o options, c sampleCommit) (commit
 	}
 
 	// 1. Changed symbols: innermost definition around each changed line.
+	// One symbol per name and file: a name changed in two files is two symbols.
 	seen := map[string]bool{}
 	for _, fc := range c.files {
 		f, err := analyze(fc.path)
@@ -188,8 +189,8 @@ func measure(ctx context.Context, a Analyzer, o options, c sampleCommit) (commit
 			return res, err
 		}
 		for _, d := range innermost(f.defs(), fc.ranges) {
-			if !seen[d.Name] {
-				seen[d.Name] = true
+			if key := fc.path + "\x00" + d.Name; !seen[key] {
+				seen[key] = true
 				res.Symbols = append(res.Symbols, symbolResult{Def: d, Path: fc.path})
 			}
 		}

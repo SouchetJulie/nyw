@@ -60,12 +60,15 @@ def main(path):
     with open(path, encoding="utf-8") as f:
         lines = [line.rstrip("\n") for line in f]
 
-    notes, binaries, repos, parse, diff, compare, other = [], [], [], [], [], [], []
+    notes, binaries, repos, parse, diff, other = [], [], [], [], [], []
+    sections = []  # (title, lines) printed by compare.py, Markdown already
     for line in lines:
         if not line.strip():
             continue
-        if line.startswith("|"):
-            compare.append(line)
+        if line.startswith("## "):
+            sections.append((line[3:], []))
+        elif sections and (line.startswith("|") or line.startswith("- ")):
+            sections[-1][1].append(line)
         elif line.startswith("#"):
             notes.append(line.lstrip("# "))
         elif m := re.match(r"^binary br-(\S+): (\d+) bytes(?: \((.+)\))?$", line):
@@ -96,10 +99,14 @@ def main(path):
         labels, rows = grid(diff)
         out += ["", "## Diff test", "", "Changed symbols of the sampled commits, and their usages found by `git grep -w`.", ""]
         out.append(table(["Repository", "Tool", "Language"] + labels, rows))
-    if compare:
-        out += ["", "## Quality against the oracles", ""]
-        cells = [[c.strip() for c in row.strip("|").split("|")] for row in compare]
-        out.append(table(cells[0], [[number(c) for c in r] for r in cells[2:]]))
+    for title, body in sections:
+        out += ["", f"## {title}", ""]
+        out += [b for b in body if b.startswith("- ")]
+        if any(b.startswith("- ") for b in body):
+            out.append("")
+        rows = [[c.strip() for c in b.strip("|").split("|")] for b in body if b.startswith("|")]
+        if rows:
+            out.append(table(rows[0], [[number(c) for c in r] for r in rows[2:]]))
     if other:
         out += ["", "## Other messages", ""]
         out += [f"- `{o}`" for o in other]

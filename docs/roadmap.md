@@ -15,6 +15,6 @@ After M3, only if measurements justify it: `golang.org/x/tools` call graph for G
 
 ## Open questions
 
-1. **Blast-radius ranking**: which token cap, and how to push down names with many usages? The parser is chosen (decision 22); in its test, skipping symbols with more than 500 usages raised precision from 0.11 to 0.33 for a recall of 0.97 ([results](../experiments/blast-radius/RESULTS.md#where-the-noise-comes-from)).
+1. **Blast-radius ranking**: which token cap, and how to push down names with many usages? The parser is chosen (decision 22); in its test, skipping symbols with more than 500 kept hits raised precision from 0.11 to 0.27 for a recall of 0.98 ([results](../experiments/blast-radius/RESULTS.md#where-the-noise-comes-from)).
 
 Deferred until measured: large-diff thresholds and splitting (decision 12).
