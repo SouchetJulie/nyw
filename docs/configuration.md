@@ -22,15 +22,52 @@ Budgets, path rules, per-role models, `critic_strategy`, pricing overrides, `esc
 
 ### Precedence and validation
 
-1. CLI flags
-2. Environment variables
-3. `.nyw.yaml` in the repository
-4. User settings
-5. Defaults
+From strongest to weakest (decision 23 adds extended files to decision 18):
 
-- An unknown or invalid key is an error, never ignored.
-- **In CI, the configuration is read from the base branch, never from the PR**: otherwise a malicious PR could raise the budget.
+1. CLI flags: `--base`, `--max-usd`
+2. Environment variables: `NYW_` and the key in upper case, levels joined by `_` (`NYW_MAX_TOTAL_USD`, `NYW_MODELS_REVIEWER_MODEL`); lists and `pricing` cannot be set this way
+3. `.nyw.yaml` in the repository (or `--config <file>`)
+4. Files listed in its `extends` key
+5. User settings: `~/.nyw/config.yaml` (`%USERPROFILE%\.nyw\config.yaml` on Windows), same format
+6. Defaults
+
+- An unknown or invalid key is an error, never ignored, in a file and among `NYW_*` variables alike. All errors are reported at once, with file and line.
+- **API keys are read from the environment only** (`ANTHROPIC_API_KEY`). A file key that looks like a secret (`api_key`, `token`, `password`…) or a value that looks like a key (`sk-…`, `ghp_…`) is an error, and its value is never repeated in the message.
+- Files are at most 64 KiB, hold one YAML document, and may not use anchors or aliases.
+- `base` comes from `--base`, `NYW_BASE` or the user settings, never from the repository: in CI, the repository file is read from the base itself.
 - **Not configurable**: control by the orchestrator, evidence checks, and the rule that `nyw` never pushes or merges.
+
+### CI mode
+
+**In CI, the configuration is read from the base branch, never from the PR**: otherwise a malicious PR could raise the budget or hide files from the review. CI mode is on when `CI` is true (set by GitHub Actions, GitLab CI and most others) or with `--ci`, which also reproduces CI behaviour locally.
+
+- `.nyw.yaml` and the files it extends by relative path are read with git from `--base` (e.g. `origin/main`). The checkout must include it (`fetch-depth: 0`).
+- No `.nyw.yaml` on the base: defaults apply. The working tree is never used as a fallback.
+
+### Extending a shared policy
+
+```yaml
+extends:
+  - path: .nyw/policy.yaml             # relative to the repository, or absolute
+  - url: https://example.com/nyw.yaml  # HTTPS only
+    sha256: 3f5a…                      # required: the file is refused if it differs
+```
+
+- Later files override earlier ones; `.nyw.yaml` overrides them all. Extended files cannot extend others.
+- A URL is downloaded at most once: verified files are kept in `~/.nyw/cache`, named by digest. Its query string is never shown.
+- An absolute path is read as is, in CI too: the CI job put it there.
+
+### Path rules
+
+`paths` lists globs, as in `.gitignore`: a rule includes matching files, `!` excludes them, and the **last** matching rule wins. Rules add up across sources, weakest first, so the repository can override a shared policy:
+
+```yaml
+paths: ["**", "!docs/**", "docs/api/**"]
+```
+
+### `nyw config show`
+
+Prints each effective value and its origin (flag, variable, `file:line`, `file@ref:line`, URL, or default). API keys appear only as `set` or `not set`.
 
 ## Models
 
