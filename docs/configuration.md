@@ -57,10 +57,10 @@ pricing:                            # optional overrides, USD per million tokens
 
 Two adapters in v1 (decision 21):
 
-| Adapter | Covers | Milestone |
-|---|---|---|
-| `anthropic` | Anthropic API | M1 |
-| `openai_compatible` | OpenAI, and any service with a compatible API through a configurable base URL: gateways such as OpenRouter, local servers such as Ollama or vLLM | M2 |
+| Adapter             | Covers                                                                                                                                           | Milestone |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------- |
+| `anthropic`         | Anthropic API                                                                                                                                    | M1        |
+| `openai_compatible` | OpenAI, and any service with a compatible API through a configurable base URL: gateways such as OpenRouter, local servers such as Ollama or vLLM | M2        |
 
 - Compatibility varies between services. At startup, `nyw` checks that each configured model supports tool calls and reports its token usage, and refuses to start with a clear message otherwise.
 - API keys are read from the environment only. A key found in `.nyw.yaml` is an error.
@@ -73,7 +73,7 @@ Two adapters in v1 (decision 21):
 - A price declared in `pricing` always wins: local model (0), negotiated rate, or model too recent for the snapshot.
 - **Unknown price**: `nyw` refuses to start and prints the line to add. It never assumes 0.
 - **Before each call**, the orchestrator computes its maximum cost (input tokens + output cap, at the model's price, plus a safety margin because token counts are approximate). If it exceeds the remaining budget, the call is not made. After the call, the cost is computed from the tokens reported by the provider.
-- Community prices can be wrong: reports say *estimated* cost, and the token cap stays active alongside the dollar cap.
+- Community prices can be wrong: reports say _estimated_ cost, and the token cap stays active alongside the dollar cap.
 - `nyw models` lists known models, their prices and the snapshot date; `nyw estimate` details the expected cost per role for the configured models.
 - Budgets can be expressed in tokens **and/or** dollars ([budgets](#budgets)). The orchestrator enforces whichever is hit first.
 - **Pre-run estimate**: from diff size × configured rounds × per-role average tokens (learned from `run.jsonl` history, or a conservative default). If the estimate exceeds the budget, the run refuses to start unless `--force` is passed, or downgrades to `critic_strategy: same_model` if `allow_downgrade: true`.
@@ -83,17 +83,17 @@ Two adapters in v1 (decision 21):
 
 Conservative defaults, all configurable.
 
-| Parameter | Default | Scope |
-|---|---|---|
-| `max_outer_rounds` | 2 | editing loop |
-| `max_inner_rounds` | 3 | R ↔ C debate (AR uses ~5) |
-| `max_tool_calls_per_agent` | 15 (F: 30) | per agent call |
-| `max_output_tokens` | 2,000 (F: 8,000) | per call |
-| `max_total_tokens` | 200,000 | per run (hard) |
-| `max_total_usd` | 1.00 | per run (hard) |
-| `max_blast_radius_tokens` | **[TBD]** | blast-radius excerpts, per run |
-| `max_diff_lines` | 1,500 | provisional: threshold and splitting to be set from measurements; any split is done deterministically by the orchestrator |
-| `timeout` | 10 min | per run |
+| Parameter                  | Default          | Scope                                                                                                                     |
+| -------------------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `max_outer_rounds`         | 2                | editing loop                                                                                                              |
+| `max_inner_rounds`         | 3                | R ↔ C debate (AR uses ~5)                                                                                                 |
+| `max_tool_calls_per_agent` | 15 (F: 30)       | per agent call                                                                                                            |
+| `max_output_tokens`        | 2,000 (F: 8,000) | per call                                                                                                                  |
+| `max_total_tokens`         | 200,000          | per run (hard)                                                                                                            |
+| `max_total_usd`            | 1.00             | per run (hard)                                                                                                            |
+| `max_blast_radius_tokens`  | **[TBD]**        | blast-radius excerpts, per run                                                                                            |
+| `max_diff_lines`           | 1,500            | provisional: threshold and splitting to be set from measurements; any split is done deterministically by the orchestrator |
+| `timeout`                  | 10 min           | per run                                                                                                                   |
 
 All budgets are **enforced in code**, never merely requested in a prompt.
 

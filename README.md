@@ -27,15 +27,15 @@ diff ─► pre-checks ─► reviewer ⇄ critic ─► ledger ─► reflectio
 
 ## Documentation
 
-| Document | Content |
-|---|---|
-| [Architecture](docs/architecture.md) | Goals, loops, roles, blast radius, security |
-| [Protocol](docs/protocol.md) | JSON messages, statuses, verification rules |
-| [Configuration](docs/configuration.md) | CLI, GitHub Action, models, prices, budgets |
-| [Evaluation](docs/evaluation.md) | Datasets, configurations, metrics |
-| [Development](docs/development.md) | Repository layout, modularity, quality |
-| [Roadmap](docs/roadmap.md) | Milestones and open questions |
-| [Decisions](DECISIONS.md) | Log of every decision, with [ADRs](docs/adr/) for the major ones |
+| Document                               | Content                                                          |
+| -------------------------------------- | ---------------------------------------------------------------- |
+| [Architecture](docs/architecture.md)   | Goals, loops, roles, blast radius, security                      |
+| [Protocol](docs/protocol.md)           | JSON messages, statuses, verification rules                      |
+| [Configuration](docs/configuration.md) | CLI, GitHub Action, models, prices, budgets                      |
+| [Evaluation](docs/evaluation.md)       | Datasets, configurations, metrics                                |
+| [Development](docs/development.md)     | Repository layout, modularity, quality                           |
+| [Roadmap](docs/roadmap.md)             | Milestones and open questions                                    |
+| [Decisions](DECISIONS.md)              | Log of every decision, with [ADRs](docs/adr/) for the major ones |
 
 ## License
 
