@@ -250,7 +250,6 @@ func TestErrors(t *testing.T) {
 		{"base in extended file", setup{repo: "extends:\n  - path: policy.yaml\n", files: map[string]string{"policy.yaml": "base: x\n"}}, []string{"policy.yaml:1: base"}},
 		{"API key in file", setup{repo: "api_key: abc\n"}, []string{"api_key: secrets are not allowed"}},
 		{"nested token", setup{repo: "models:\n  reviewer:\n    token: abc\n"}, []string{"models.reviewer.token: secrets are not allowed"}},
-		{"secret value", setup{repo: "models:\n  reviewer:\n    model: sk-ant-api03-abc\n"}, []string{"looks like a secret"}},
 		{"secret in user file", setup{user: "anthropic_api_key: x\n"}, []string{"~/.nyw/config.yaml:1: anthropic_api_key: secrets"}},
 		{"unknown variable", setup{env: []string{"NYW_MAX_USD=3"}}, []string{"unknown variable NYW_MAX_USD"}},
 		{"invalid variable", setup{env: []string{"NYW_MAX_TOTAL_TOKENS=-1"}}, []string{"NYW_MAX_TOTAL_TOKENS: must be at least 1"}},
@@ -301,8 +300,8 @@ func TestSecretsNeverShown(t *testing.T) {
 		t.Errorf("output does not say the key is set:\n%s", out.String())
 	}
 
-	// An error about a secret in a file must not repeat it either.
-	_, err := setup{repo: "models:\n  reviewer:\n    model: " + secret + "\n"}.load(t)
+	// An error about a key in a file must not repeat its value either.
+	_, err := setup{repo: "anthropic_api_key: " + secret + "\n"}.load(t)
 	if err == nil || strings.Contains(err.Error(), "very-secret") {
 		t.Errorf("error = %v, want one without the secret", err)
 	}

@@ -17,11 +17,9 @@ import (
 // untrusted change, and nothing legitimate comes near this size.
 const MaxFileSize = 64 << 10
 
-// Secrets are refused in files: API keys come from the environment only.
-var (
-	secretKey   = regexp.MustCompile(`(?i)(api[_-]?key|secret|password|passwd|credential|private[_-]?key|(^|_)token$|^auth)`)
-	secretValue = regexp.MustCompile(`^(sk-|ghp_|gho_|ghs_|github_pat_|xox[abp]-|AKIA[0-9A-Z]{12})`)
-)
+// secretKey names the unknown keys that look like credentials, to say where
+// they belong: API keys come from the environment only.
+var secretKey = regexp.MustCompile(`(?i)(api[_-]?key|secret|password|passwd|credential|private[_-]?key|(^|_)token$|^auth)`)
 
 // file is one configuration file, decoded.
 type file struct {
@@ -287,14 +285,10 @@ func (d *decoder) convert(s *setting, n *yaml.Node) (any, error) {
 	return nil, fmt.Errorf("unknown kind %d", s.kind)
 }
 
-// text returns a string scalar, refusing anything that looks like a secret.
+// text returns a string scalar.
 func (d *decoder) text(n *yaml.Node) (string, error) {
 	if n.Kind != yaml.ScalarNode || n.ShortTag() != "!!str" {
 		return "", errors.New("expected text")
-	}
-
-	if secretValue.MatchString(strings.TrimSpace(n.Value)) {
-		return "", errors.New("looks like a secret; API keys are read from the environment only")
 	}
 
 	return n.Value, nil

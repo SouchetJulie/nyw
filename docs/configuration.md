@@ -32,7 +32,7 @@ From strongest to weakest (decision 23 adds extended files to decision 18):
 6. Defaults
 
 - An unknown or invalid key is an error, never ignored, in a file and among `NYW_*` variables alike. All errors are reported at once, with file and line.
-- **API keys are read from the environment only** (`ANTHROPIC_API_KEY`). A file key that looks like a secret (`api_key`, `token`, `password`…) or a value that looks like a key (`sk-…`, `ghp_…`) is an error, and its value is never repeated in the message.
+- **API keys are read from the environment only** (`ANTHROPIC_API_KEY`). The schema has no field for them; a file key named like one (`api_key`, `token`, `password`…) is an error that says so, and its value is never repeated in the message.
 - Files are at most 64 KiB, hold at most one YAML document (an empty file or one with only comments is fine), and may not use anchors or aliases. A repository file that is a symbolic link is refused, locally and in CI alike. Model names in `pricing` are at most 100 printable characters.
 - `base` comes from `--base`, `NYW_BASE` or the user settings, never from the repository: in CI, the repository file is read from the base itself.
 - **Not configurable**: control by the orchestrator, evidence checks, and the rule that `nyw` never pushes or merges.
