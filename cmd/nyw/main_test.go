@@ -24,6 +24,11 @@ func TestRun(t *testing.T) {
 		{name: "unknown command", args: []string{"frobnicate"}, wantCode: exitUsage, wantStderr: `unknown command "frobnicate"`},
 		{name: "unknown flag", args: []string{"--nope"}, wantCode: exitUsage, wantStderr: "-nope"},
 		{name: "extra argument", args: []string{"version", "now"}, wantCode: exitUsage, wantStderr: "version takes no argument"},
+		{name: "config show", args: []string{"config", "show", "--max-usd", "2"}, wantCode: exitOK, wantStdout: "(--max-usd)"},
+		{name: "config without subcommand", args: []string{"config"}, wantCode: exitUsage, wantStderr: "config needs a subcommand"},
+		{name: "config show argument", args: []string{"config", "show", "now"}, wantCode: exitUsage, wantStderr: "takes no argument"},
+		{name: "config show bad flag", args: []string{"config", "show", "--max-usd", "free"}, wantCode: exitUsage, wantStderr: "not a number"},
+		{name: "invalid configuration", args: []string{"config", "show", "--config", "missing.yaml"}, wantCode: exitError, wantStderr: "configuration:"},
 	}
 
 	for _, tt := range tests {
@@ -32,7 +37,7 @@ func TestRun(t *testing.T) {
 
 			var stdout, stderr bytes.Buffer
 
-			if code := run(tt.args, &stdout, &stderr); code != tt.wantCode {
+			if code := run(tt.args, &stdout, &stderr, testSystem(t)); code != tt.wantCode {
 				t.Errorf("exit code = %d, want %d", code, tt.wantCode)
 			}
 
@@ -66,9 +71,16 @@ func TestRunReportsWriteErrors(t *testing.T) {
 
 	var stderr bytes.Buffer
 
-	if code := run([]string{"version"}, failingWriter{}, &stderr); code != exitError {
+	if code := run([]string{"version"}, failingWriter{}, &stderr, testSystem(t)); code != exitError {
 		t.Errorf("exit code = %d, want %d", code, exitError)
 	}
 
 	checkOutput(t, "stderr", stderr.String(), "disk full")
+}
+
+// testSystem is an empty machine: no environment, no home, a fresh directory.
+func testSystem(t *testing.T) system {
+	t.Helper()
+
+	return system{dir: t.TempDir()}
 }
