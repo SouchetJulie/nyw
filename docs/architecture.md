@@ -40,8 +40,8 @@ This project combines both: **the AR protocol, executed by a deterministic orche
 diff ──► [0] Pre-checks (lint, typecheck, tests) ── fail ─► stop / cheap fix
              │
              ▼
-┌──────── OUTER LOOP (editing), max N_outer rounds ────────────┐
-│  ┌──── INNER LOOP (review), artifact frozen, max N_inner ──┐ │
+┌──────── OUTER LOOP (editing), max N_outer rounds ─────────────┐
+│  ┌──── INNER LOOP (review), artifact frozen, max N_inner ───┐ │
 │  │  [1] Reviewer R  → findings JSON                         │ │
 │  │  [2] Critic C    → verdict per finding                   │ │
 │  │      AGREE | DISAGREE_EVIDENCE | DISAGREE_CONCERN        │ │
