@@ -1,5 +1,7 @@
 # nyw
 
+[![CI](https://github.com/SouchetJulie/nyw/actions/workflows/ci.yml/badge.svg)](https://github.com/SouchetJulie/nyw/actions/workflows/ci.yml)
+
 > "No, You're Wrong (and here is why)."
 > Pronounced /njuː/, like "new".
 >
