@@ -7,14 +7,14 @@
 
 ## Configurations
 
-| ID | Configuration |
-|---|---|
-| B0 | Single-pass review (plain prompt) |
-| B1 | Review-then-fix (2–3 calls) |
-| B2 | B0 + independent reflection |
-| AR-same | Full loop, `critic_strategy: same_model` |
+| ID      | Configuration                                 |
+| ------- | --------------------------------------------- |
+| B0      | Single-pass review (plain prompt)             |
+| B1      | Review-then-fix (2–3 calls)                   |
+| B2      | B0 + independent reflection                   |
+| AR-same | Full loop, `critic_strategy: same_model`      |
 | AR-diff | Full loop, `critic_strategy: different_model` |
-| AR-auto | Full loop, `critic_strategy: auto` |
+| AR-auto | Full loop, `critic_strategy: auto`            |
 
 Fixer variants: `fix_mode: batch` (default) vs `per_finding`, on the same full-loop configuration.
 

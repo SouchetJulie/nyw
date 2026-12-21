@@ -22,4 +22,4 @@ Build a thin layer, without any LLM call: changed symbols, usages by name at one
 - Search by name is noisy with common names, and misses indirect links.
 - The selection is never exhaustive, and the report says so.
 - The evaluation compares diff only, `nyw` context with and without git history, and an oracle.
-- The parser still has to be chosen, after a test against plain `git grep`.
+- The parser is `gositter`, behind an internal tree interface, chosen after a test on 16 repositories against plain `git grep` and reference oracles (`go/types`, the TypeScript compiler, jedi for Python) ([decision 22](../../DECISIONS.md), [results](../../experiments/blast-radius/RESULTS.md)).

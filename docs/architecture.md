@@ -33,30 +33,30 @@ This project combines both: **the AR protocol, executed by a deterministic orche
 ## Overview
 
 ```
-            ┌──────────────────────────────────────────────┐
-            │      ORCHESTRATOR (deterministic code)       │
-            │  budgets · rounds · stop · ledger · logs     │
-            └──────────────────────────────────────────────┘
-   diff ──► [0] Pre-checks (lint, typecheck, tests) ── fail ─► stop / cheap fix
-                │
-                ▼
-   ┌──────── OUTER LOOP (editing), max N_outer rounds ────────────┐
-   │  ┌──── INNER LOOP (review), artifact frozen, max N_inner ──┐ │
-   │  │  [1] Reviewer R  → findings JSON                         │ │
-   │  │  [2] Critic C    → verdict per finding                   │ │
-   │  │      AGREE | DISAGREE_EVIDENCE | DISAGREE_CONCERN        │ │
-   │  │  [3] R revises on disagreement → converge or hit limit   │ │
-   │  └──────────────────────────────────────────────────────────┘ │
-   │  [4] Ledger filter (already seen / rejected)                  │
-   │  [5] Independent reflection (sees diff + cited excerpts,      │
-   │      may only DELETE findings)                                │
-   │  [6] Fixer F (local only) — see protocol.md                   │
-   │  [7] Orchestrator verifies F's work, updates ledger,          │
-   │      checks budget, recomputes diff                           │
-   └───────────────────────────────────────────────────────────────┘
-                │
-                ▼
-          Final report (JSON + Markdown) · human escalation if budget hit
+         ┌──────────────────────────────────────────────┐
+         │      ORCHESTRATOR (deterministic code)       │
+         │  budgets · rounds · stop · ledger · logs     │
+         └──────────────────────────────────────────────┘
+diff ──► [0] Pre-checks (lint, typecheck, tests) ── fail ─► stop / cheap fix
+             │
+             ▼
+┌──────── OUTER LOOP (editing), max N_outer rounds ────────────┐
+│  ┌──── INNER LOOP (review), artifact frozen, max N_inner ──┐ │
+│  │  [1] Reviewer R  → findings JSON                         │ │
+│  │  [2] Critic C    → verdict per finding                   │ │
+│  │      AGREE | DISAGREE_EVIDENCE | DISAGREE_CONCERN        │ │
+│  │  [3] R revises on disagreement → converge or hit limit   │ │
+│  └──────────────────────────────────────────────────────────┘ │
+│  [4] Ledger filter (already seen / rejected)                  │
+│  [5] Independent reflection (sees diff + cited excerpts,      │
+│      may only DELETE findings)                                │
+│  [6] Fixer F (local only) — see protocol.md                   │
+│  [7] Orchestrator verifies F's work, updates ledger,          │
+│      checks budget, recomputes diff                           │
+└───────────────────────────────────────────────────────────────┘
+             │
+             ▼
+       Final report (JSON + Markdown) · human escalation if budget hit
 ```
 
 **Guiding principle:** the LLM never owns control flow. Only the orchestrator decides whether to continue, stop or escalate. Agents never talk to each other directly: every message goes through the orchestrator as validated JSON.
@@ -65,19 +65,19 @@ This project combines both: **the AR protocol, executed by a deterministic orche
 
 Context beyond the diff (callers, dependents, related config) is a core feature, not an add-on. It is built in two deterministic steps, without any LLM call ([ADR 14](adr/0014-deterministic-blast-radius.md)):
 
-1. **Candidates**: extract the changed symbols with a pure-Go parser, find their usages by name (1 hop), then add files that historically change together with the modified ones (git history). Co-change is a supporting signal: useful, but noisy on its own.
+1. **Candidates**: extract the changed symbols with a pure-Go parser (`gositter`, [decision 22](../DECISIONS.md)), find their usages by name (1 hop, ignoring comments and strings), then add files that historically change together with the modified ones (git history). Co-change is a supporting signal: useful, but noisy on its own.
 2. **Selection**: rank the candidates and keep a few short excerpts under a dedicated token cap. Each excerpt carries its origin (`call`, `same_class`, `history`).
 
 R then does the triage as part of its normal review: there is no extra LLM call. The selection is never exhaustive, and the report must say so. If the git history is too shallow (typical in CI), the co-change signal is skipped and the report mentions it.
 
 ## Roles
 
-| Role | Sees | Tools | Can write? |
-|---|---|---|---|
-| **Reviewer (R)** | diff + blast-radius context + ledger | bounded read (`file_read`, `code_search`, `read_diff`) | no |
-| **Critic (C)** | diff + R's review; `test_waiver`s filed by F ([rules](protocol.md#verification-rules)) | bounded read | no |
-| **Reflection** | diff + consolidated findings + excerpts they cite | none | no (delete only) |
-| **Fixer (F)** | validated findings + repo (isolated worktree) | read, write inside worktree, run tests | yes — worktree only, no network, no `git push` |
+| Role             | Sees                                                                                   | Tools                                                  | Can write?                                     |
+| ---------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------- |
+| **Reviewer (R)** | diff + blast-radius context + ledger                                                   | bounded read (`file_read`, `code_search`, `read_diff`) | no                                             |
+| **Critic (C)**   | diff + R's review; `test_waiver`s filed by F ([rules](protocol.md#verification-rules)) | bounded read                                           | no                                             |
+| **Reflection**   | diff + consolidated findings + excerpts they cite                                      | none                                                   | no (delete only)                               |
+| **Fixer (F)**    | validated findings + repo (isolated worktree)                                          | read, write inside worktree, run tests                 | yes — worktree only, no network, no `git push` |
 
 - R and C each start from a **fresh context**. C sees R's output, never R's internal reasoning.
 - R and C run on **different models by default**, configurable per role. See [configuration](configuration.md#models).

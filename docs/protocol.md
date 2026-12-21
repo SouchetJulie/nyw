@@ -26,14 +26,14 @@ R writes as little as possible; the orchestrator fills in everything it can comp
 }
 ```
 
-| Key | Content | If invalid |
-|---|---|---|
-| `title` | One sentence: the problem, not the solution | Finding dropped |
-| `category` | `logic`, `boundary`, `arithmetic`, `null`, `concurrency`, `security`, `error_handling`, `resource`, `api_contract`, `other` | Replaced by `other`, which never triggers an automatic merge |
-| `severity` | `important` (wrong result, crash, vulnerability, data loss) or `minor` (limited effect) | Finding dropped |
-| `scenario` | `trigger`, `expected`, `actual`, all concrete | Finding dropped if any is empty |
-| `evidence[]` | Lines proving the bug; **the first one locates it**. `side: old` cites the version before the change (deleted lines) | Finding dropped if a citation does not exist, or if none is in the diff |
-| `duplicate_of` | Id of a ledger finding, or `null` ([deduplication](#ledger-deduplication)) | Declaration ignored, finding kept |
+| Key            | Content                                                                                                                     | If invalid                                                              |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `title`        | One sentence: the problem, not the solution                                                                                 | Finding dropped                                                         |
+| `category`     | `logic`, `boundary`, `arithmetic`, `null`, `concurrency`, `security`, `error_handling`, `resource`, `api_contract`, `other` | Replaced by `other`, which never triggers an automatic merge            |
+| `severity`     | `important` (wrong result, crash, vulnerability, data loss) or `minor` (limited effect)                                     | Finding dropped                                                         |
+| `scenario`     | `trigger`, `expected`, `actual`, all concrete                                                                               | Finding dropped if any is empty                                         |
+| `evidence[]`   | Lines proving the bug; **the first one locates it**. `side: old` cites the version before the change (deleted lines)        | Finding dropped if a citation does not exist, or if none is in the diff |
+| `duplicate_of` | Id of a ledger finding, or `null` ([deduplication](#ledger-deduplication))                                                  | Declaration ignored, finding kept                                       |
 
 Code only checks that the scenario is present; C judges its quality. Requiring evidence in the diff also drops real pre-existing bugs: accepted, because `nyw` reviews a change, not the repository. There is no confidence score (it would not be calibrated) and no suggested fix (that is F's job).
 
@@ -55,32 +55,32 @@ Code only checks that the scenario is present; C judges its quality. Requiring e
 }
 ```
 
-| Key | Content |
-|---|---|
-| `id` | Unique within the run; links verdicts, commits and report |
-| `round` | Round in which the finding appeared |
-| `anchor` | File and enclosing symbol of the first evidence; `symbol` is `null` outside code |
-| `evidence_text` | Cited lines, copied when the finding is created: needed for deduplication once lines move |
-| `evidence_origin` | One value per evidence: `diff`, `call`, `same_class`, `history`, or `explored` (found by R on its own) |
-| `status` | See below |
-| `flags` | `regression`, `unverified_fix`, `out_of_scope` |
-| `possibly_related` | Ids on the same anchor, not merged |
-| `merged` | Absorbed findings, with their original text |
-| `fix` | Last fix attempt ([report](#fix_reportjson-fixer--orchestrator)), or `null` |
-| `history` | One entry per change: round, role, old and new status, reason |
+| Key                | Content                                                                                                |
+| ------------------ | ------------------------------------------------------------------------------------------------------ |
+| `id`               | Unique within the run; links verdicts, commits and report                                              |
+| `round`            | Round in which the finding appeared                                                                    |
+| `anchor`           | File and enclosing symbol of the first evidence; `symbol` is `null` outside code                       |
+| `evidence_text`    | Cited lines, copied when the finding is created: needed for deduplication once lines move              |
+| `evidence_origin`  | One value per evidence: `diff`, `call`, `same_class`, `history`, or `explored` (found by R on its own) |
+| `status`           | See below                                                                                              |
+| `flags`            | `regression`, `unverified_fix`, `out_of_scope`                                                         |
+| `possibly_related` | Ids on the same anchor, not merged                                                                     |
+| `merged`           | Absorbed findings, with their original text                                                            |
+| `fix`              | Last fix attempt ([report](#fix_reportjson-fixer--orchestrator)), or `null`                            |
+| `history`          | One entry per change: round, role, old and new status, reason                                          |
 
 ### Statuses
 
-| Status | Meaning |
-|---|---|
-| `proposed` | Not judged yet (stays so in M1, which has no critic) |
-| `confirmed` | Accepted by C, to be fixed |
-| `rejected` | Refused, with justification |
-| `deleted` | Removed by reflection |
-| `escalated` | Important disagreement, handed to a human |
-| `disputed` | Unresolved doubt from C, not escalated: listed, not fixed |
-| `fixed` | Fixed and verified by a test |
-| `fixed_untested` | Fixed, test waiver accepted |
+| Status           | Meaning                                                   |
+| ---------------- | --------------------------------------------------------- |
+| `proposed`       | Not judged yet (stays so in M1, which has no critic)      |
+| `confirmed`      | Accepted by C, to be fixed                                |
+| `rejected`       | Refused, with justification                               |
+| `deleted`        | Removed by reflection                                     |
+| `escalated`      | Important disagreement, handed to a human                 |
+| `disputed`       | Unresolved doubt from C, not escalated: listed, not fixed |
+| `fixed`          | Fixed and verified by a test                              |
+| `fixed_untested` | Fixed, test waiver accepted                               |
 
 ### Other messages
 
@@ -202,15 +202,15 @@ The orchestrator stores the attempt in the finding's `fix` key: `round`, `commit
 
 ### Verification rules
 
-| Check | On failure |
-|---|---|
-| Report is valid JSON matching schema | Whole round marked `fixer_error`; worktree reset; stop and escalate |
-| Every finding has exactly one result | Missing ones become `skipped_budget` |
-| `files_touched` ⊆ `allowed_paths`, and matches `git diff --name-only` for the commit | Commit reverted; finding back to `confirmed`; flagged in report |
-| `repro_test` fails on parent commit, passes on fix commit (unless a `test_waiver` is filed) | Finding downgraded to `unverified_fix`; commit kept but flagged |
-| `test_waiver` accepted by C (all waivers of a round batched into one critic call) | DISAGREE: finding back to `confirmed`, C's reason passed to F if a round remains. On AGREE, it becomes `fixed_untested` |
-| Neither test nor waiver, or incomplete waiver | Finding flagged `unverified_fix`, without calling C |
-| Full test suite and pre-checks pass on worktree HEAD | Bisect over F's commits; revert offending ones; mark findings `regression` |
+| Check                                                                                       | On failure                                                                                                              |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Report is valid JSON matching schema                                                        | Whole round marked `fixer_error`; worktree reset; stop and escalate                                                     |
+| Every finding has exactly one result                                                        | Missing ones become `skipped_budget`                                                                                    |
+| `files_touched` ⊆ `allowed_paths`, and matches `git diff --name-only` for the commit        | Commit reverted; finding back to `confirmed`; flagged in report                                                         |
+| `repro_test` fails on parent commit, passes on fix commit (unless a `test_waiver` is filed) | Finding downgraded to `unverified_fix`; commit kept but flagged                                                         |
+| `test_waiver` accepted by C (all waivers of a round batched into one critic call)           | DISAGREE: finding back to `confirmed`, C's reason passed to F if a round remains. On AGREE, it becomes `fixed_untested` |
+| Neither test nor waiver, or incomplete waiver                                               | Finding flagged `unverified_fix`, without calling C                                                                     |
+| Full test suite and pre-checks pass on worktree HEAD                                        | Bisect over F's commits; revert offending ones; mark findings `regression`                                              |
 
 ### Ledger transitions
 

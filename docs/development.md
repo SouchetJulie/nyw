@@ -4,11 +4,11 @@
 
 ## Getting started
 
-Requires Go (version in `go.mod`), a C compiler for the race detector, and [golangci-lint](https://golangci-lint.run) (version in `.github/workflows/ci.yml`).
+Requires Go (version in `go.mod`), a C compiler for the race detector, [golangci-lint](https://golangci-lint.run) and [dprint](https://dprint.dev) for Markdown (versions in `.github/workflows/ci.yml`).
 
 ```bash
 make check   # lint, tests, static build, known vulnerabilities: same checks as CI
-make fmt     # format the code
+make fmt     # format the code and the Markdown
 ```
 
 `make vuln` needs network access.
@@ -53,7 +53,7 @@ Configuration rules are in [configuration.md](configuration.md#precedence-and-va
 
 ## Quality
 
-- CI runs `gofmt`, `golangci-lint`, `go test -race` and `govulncheck`.
+- CI runs `gofmt`, `golangci-lint`, `dprint check` (Markdown), `go test -race` and `govulncheck`.
 - The JSON written by models is untrusted input: its parsing is fuzzed.
 - Minimum test coverage applies to `orchestrator`, `protocol`, `ledger`, `budget` and `verify` only, where a mistake is costly.
 - Few dependencies, each one justified. Dependabot proposes updates every week.

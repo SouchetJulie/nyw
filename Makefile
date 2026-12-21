@@ -7,11 +7,14 @@ GOVULNCHECK_VERSION := v1.11.0
 check: lint test build vuln
 
 # The expected golangci-lint version is set in .github/workflows/ci.yml.
+# Markdown is formatted by dprint (version in .github/workflows/ci.yml).
 lint:
 	golangci-lint run
+	dprint check
 
 fmt:
 	golangci-lint fmt
+	dprint fmt
 
 # The race detector needs cgo; the released binary does not.
 test:
